@@ -124,7 +124,7 @@ export function PostCard({
 
       <p className="whitespace-pre-wrap break-words">{post.body}</p>
 
-      {post.kind === "sell" && <ProductBlock post={post} mine={mine} locale={locale} />}
+      {(post.kind === "sell" || post.kind === "deal") && <ProductBlock post={post} mine={mine} locale={locale} />}
 
       {post.kind === "buy" && (
         <RfqBlock post={post} mine={mine} now={now} locale={locale} />

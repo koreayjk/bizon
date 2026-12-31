@@ -67,9 +67,9 @@ export default async function NewPostPage({ searchParams }: { searchParams: Prom
       }));
   }
 
-  // "Sell" posts are written about one of your published products or services.
+  // "Sell" and special-deal posts are written about one of your published products or services.
   let products: { id: string; label: string }[] = [];
-  if (kind === "sell") {
+  if (kind === "sell" || kind === "deal") {
     const { supabase, company } = await getAppContext();
     const { data } = await supabase
       .from("products")

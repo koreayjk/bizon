@@ -28,7 +28,7 @@ export function PostForm({
   const [state, action, pending] = useActionState(createPostAction, undefined);
   const noDeals = kind === "done" && deals.length === 0;
   const noRfqs = kind === "buy" && rfqs.length === 0;
-  const noProducts = kind === "sell" && products.length === 0;
+  const noProducts = (kind === "sell" || kind === "deal") && products.length === 0;
 
   return (
     <form action={action} className="space-y-5">
@@ -61,7 +61,7 @@ export function PostForm({
         </Field>
       )}
 
-      {kind === "sell" && (
+      {(kind === "sell" || kind === "deal") && (
         <Field label={t("productLabel")} hint={noProducts ? undefined : t("productHint")} htmlFor="productId">
           {noProducts ? (
             <div className="space-y-2">

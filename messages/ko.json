@@ -406,7 +406,8 @@
     "optionalHint": "선택",
     "requestQuote": "견적 요청",
     "feedHint": "더 많은 구매 업체에게 알리려면 이 상품을 피드에 \"팝니다\" 글로 올려 보세요.",
-    "postToFeed": "피드에 올리기"
+    "postToFeed": "피드에 올리기",
+    "postAsDeal": "특가 글로 올리기"
   },
   "deals": {
     "title": "거래",

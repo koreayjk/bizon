@@ -406,7 +406,8 @@
     "optionalHint": "Optional",
     "requestQuote": "Request a quote",
     "feedHint": "Tell more buyers: post this listing on the feed as a \"For sale\" post.",
-    "postToFeed": "Post to the feed"
+    "postToFeed": "Post to the feed",
+    "postAsDeal": "Post as a special deal"
   },
   "deals": {
     "title": "Deals",

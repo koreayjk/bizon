@@ -333,8 +333,9 @@ begin
   insert into public.posts (company_id, kind, body, product_id)
     values (ca, 'sell', 'Fresh snacks, 10,000 pcs at $12.50 each, ships in 2 weeks',
             (select id from public.products where company_id = ca and status = 'published' limit 1)) returning id into p1;
-  perform t.fails('deal post needs a deadline', format($q$insert into public.posts (company_id, kind, body) values (%L,'deal','Flash sale')$q$, ca), 'posts_deal_needs_deadline');
-  insert into public.posts (company_id, kind, body, expires_at) values (ca, 'deal', 'Flash sale 20% off', now() + interval '1 day');
+  perform t.fails('deal post needs a deadline', format($q$insert into public.posts (company_id, kind, body, product_id) values (%L,'deal','Flash sale',(select id from public.products where company_id = %L and status = 'published' limit 1))$q$, ca, ca), 'posts_deal_needs_deadline');
+  insert into public.posts (company_id, kind, body, expires_at, product_id)
+    values (ca, 'deal', 'Flash sale 20% off', now() + interval '1 day', (select id from public.products where company_id = ca and status = 'published' limit 1));
   perform t.fails('email in a post', format($q$insert into public.posts (company_id, kind, body) values (%L,'news','mail me: sales@alpha.com')$q$, ca), 'contact_info_not_allowed');
   perform t.fails('obfuscated email in a post', format($q$insert into public.posts (company_id, kind, body) values (%L,'news','sales [at] alpha [dot] com')$q$, ca), 'contact_info_not_allowed');
   perform t.fails('phone number in a post', format($q$insert into public.posts (company_id, kind, body) values (%L,'news','call 010-1234-5678')$q$, ca), 'contact_info_not_allowed');
@@ -711,5 +712,23 @@ begin
   perform t.as_user(C);
   perform t.fails('outsider cannot post a deal', format($q$insert into public.posts (company_id, kind, body, deal_id) values (%L,'done','x',%L)$q$, cc, d_done), 'row-level security');
   perform t.rows('the feed shows both done posts', format($q$select 1 from public.posts where kind = 'done' and deal_id = %L$q$, d_done), 2);
+  perform t.su();
+end $$;
+
+-- 22. special-deal posts carry a published product of the author ---------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; ca uuid := t.id('ca'); cb uuid := t.id('cb');
+        p_live uuid; p_draft uuid; p_other uuid;
+begin
+  select id into p_live from public.products where company_id = ca and status = 'published' limit 1;
+  select id into p_draft from public.products where company_id = ca and status = 'draft' limit 1;
+  select id into p_other from public.products where company_id = cb limit 1;
+  perform t.as_user(A);
+  perform t.fails('deal post without a product', format($q$insert into public.posts (company_id, kind, body, expires_at) values (%L,'deal','Flash sale!', now() + interval '1 day')$q$, ca), 'posts_deal_needs_product');
+  perform t.fails('deal post with a draft product', format($q$insert into public.posts (company_id, kind, body, expires_at, product_id) values (%L,'deal','Flash sale!', now() + interval '1 day', %L)$q$, ca, p_draft), 'row-level security');
+  perform t.fails('deal post with someone else''s product', format($q$insert into public.posts (company_id, kind, body, expires_at, product_id) values (%L,'deal','Flash sale!', now() + interval '1 day', %L)$q$, ca, p_other), 'row-level security');
+  perform t.fails('deal post still needs a deadline', format($q$insert into public.posts (company_id, kind, body, product_id) values (%L,'deal','Flash sale!', %L)$q$, ca, p_live), 'posts_deal_needs_deadline');
+  insert into public.posts (company_id, kind, body, expires_at, product_id) values (ca, 'deal', 'Flash sale: 15% off this week', now() + interval '2 days', p_live);
+  perform t.fails('contact info still blocked in deal posts', format($q$insert into public.posts (company_id, kind, body, expires_at, product_id) values (%L,'deal','Call 010-1234-5678', now() + interval '1 day', %L)$q$, ca, p_live), 'contact_info_not_allowed');
   perform t.su();
 end $$;

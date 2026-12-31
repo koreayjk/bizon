@@ -15,7 +15,7 @@ function mapError(message: string | undefined) {
   if (message?.includes("contact_info_not_allowed")) return "contact_info_not_allowed";
   if (message?.includes("posts_one_buy_per_rfq")) return "buy_post_exists";
   if (message?.includes("posts_buy_needs_rfq")) return "rfq_required";
-  if (message?.includes("posts_sell_needs_product")) return "product_required";
+  if (message?.includes("posts_sell_needs_product") || message?.includes("posts_deal_needs_product")) return "product_required";
   // a request or listing that is not yours, closed, expired or unpublished is refused by the insert policy
   if (message?.includes("row-level security")) return "link_not_available";
   return "generic";
@@ -51,9 +51,9 @@ export async function createPostAction(_prev: FormState, formData: FormData): Pr
     rfqId = parsed.data;
   }
 
-  // A sell post always carries one of your published products or services: buyers answer by requesting a quote on it.
+  // Sell and special-deal posts always carries one of your published products or services: buyers answer by requesting a quote on it.
   let productId: string | null = null;
-  if (kind === "sell") {
+  if (kind === "sell" || kind === "deal") {
     const parsed = uuid.safeParse(formData.get("productId"));
     if (!parsed.success) return { error: "product_required", body };
     productId = parsed.data;
