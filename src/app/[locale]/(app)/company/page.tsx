@@ -1,38 +1,12 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
-import { Alert, Card } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { CohortBadge, SizeBadge, VerificationBadge } from "@/components/badges";
-import { getSupabaseEnv } from "@/lib/env";
-import { createClient } from "@/lib/supabase/server";
+import { getAppContext } from "@/lib/app-context";
 
-export default async function HomePage() {
+export default async function CompanyPage() {
   const locale = await getLocale();
   const t = await getTranslations("home");
-
-  if (!getSupabaseEnv()) {
-    const ta = await getTranslations("auth");
-    return <Alert tone="info">{ta("notConfigured")}</Alert>;
-  }
-
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/home`)}`);
-
-  const { data: membership } = await supabase
-    .from("company_members")
-    .select("company:companies(id, name, country_code, size_tier, verification_level, join_cohort)")
-    .maybeSingle();
-  const company = membership?.company as
-    | {
-        id: string;
-        name: string;
-        country_code: string;
-        size_tier: "scout" | "ranger" | "captain" | "titan";
-        verification_level: "unverified" | "business_verified" | "advanced_verified";
-        join_cohort: "founding" | "pioneer" | "regular";
-      }
-    | undefined;
-  if (!company) redirect(`/${locale}/onboarding`);
+  const { supabase, company } = await getAppContext();
 
   const { data: balance } = await supabase.rpc("credit_balance", { p_company_id: company.id });
   const country = new Intl.DisplayNames([locale], { type: "region" }).of(company.country_code) ?? company.country_code;

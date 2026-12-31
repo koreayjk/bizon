@@ -224,7 +224,7 @@ bizon/
   src/proxy.ts               next-intl 언어 라우팅 + Supabase 세션 갱신 + 로그인 필요 경로 보호
   src/i18n/                  routing / navigation / request
   src/lib/supabase/          server.ts (서버), client.ts (브라우저)
-  src/app/[locale]/          화면: 첫 화면, (auth)/login·signup, onboarding, home
+  src/app/[locale]/          화면: 첫 화면, (auth)/login·signup, onboarding, (app)/ 아래 home(피드)·market·post/new·deals·company (로그인+업체 필요, 하단 탭)
   src/app/auth/callback/     이메일 확인·Google 로그인 후 돌아오는 곳
   supabase/migrations/       DB 변경 전부 (테이블 + RLS를 같은 파일에서 만든다)
   supabase/tests/            plain Postgres에서 마이그레이션과 RLS를 검증하는 테스트
@@ -235,7 +235,8 @@ bizon/
 - [x] Supabase 연결 설정, `.env.example`
 - [x] 9번 데이터 구조 전체 마이그레이션 + RLS, 서버 함수(`create_company`, `submit_quote`, `accept_quote`, `review_verification`)
 - [x] 가입·로그인(이메일, Google), 업체 프로필 4단계 작성, 홈(업체 요약·크레딧 잔액)
-- [ ] 견적 요청, 견적 보내기/수락, 대화, 상품, 인증 신청·관리자 화면, 알림 (다음 작업)
+- [x] 하단 탭 5개(홈·마켓·글쓰기·거래·내 업체)와 피드: 글 5종류 올리기, 관련순 목록·종류 필터, 관심·저장, 공개 질문·답변, 내 글 삭제 (마켓·거래 탭은 안내 화면만 있음)
+- [ ] 글 사진 올리기, 상품·서비스 등록과 마켓 검색, 견적 요청·보내기·수락, 거래 탭, 대화, 스토리(24시간), 그룹, 인증 신청·관리자 화면, 알림 (다음 작업)
 
 ### 알아 둘 규칙
 - Next.js 16: `middleware.ts`가 아니라 `src/proxy.ts`를 쓴다. 바꾸기 전에 `node_modules/next/dist/docs/`를 먼저 읽는다.

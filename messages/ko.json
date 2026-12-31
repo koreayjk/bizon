@@ -129,10 +129,22 @@
       "incoterm_ddp": "DDP"
     },
     "size": {
-      "scout": { "name": "Scout", "description": "창업 초기이거나 아주 작은 사업장" },
-      "ranger": { "name": "Ranger", "description": "고정 고객이 있는 성장 중인 사업장" },
-      "captain": { "name": "Captain", "description": "큰 조직과 넓은 거래망을 갖춘 안정된 사업장" },
-      "titan": { "name": "Titan", "description": "대규모로 운영하는 업계 선도 기업" }
+      "scout": {
+        "name": "Scout",
+        "description": "창업 초기이거나 아주 작은 사업장"
+      },
+      "ranger": {
+        "name": "Ranger",
+        "description": "고정 고객이 있는 성장 중인 사업장"
+      },
+      "captain": {
+        "name": "Captain",
+        "description": "큰 조직과 넓은 거래망을 갖춘 안정된 사업장"
+      },
+      "titan": {
+        "name": "Titan",
+        "description": "대규모로 운영하는 업계 선도 기업"
+      }
     }
   },
   "badges": {
@@ -180,6 +192,86 @@
     "invalid_tag": "유효하지 않은 항목이 있습니다.",
     "role_required": "역할을 하나 이상 선택하세요.",
     "company_exists": "이미 업체 설정이 완료되었습니다.",
-    "not_authenticated": "로그인이 만료되었습니다. 다시 로그인해 주세요."
+    "not_authenticated": "로그인이 만료되었습니다. 다시 로그인해 주세요.",
+    "contact_info_not_allowed": "전화번호, 이메일, 메신저 ID는 공개 글에 쓸 수 없습니다. 견적이 수락되면 공개됩니다.",
+    "body_required": "내용을 먼저 적어 주세요.",
+    "invalid_post_kind": "글 종류를 선택하세요.",
+    "invalid_duration": "특가 기간을 선택하세요.",
+    "deal_required": "성사된 거래를 선택하세요."
+  },
+  "nav": {
+    "label": "주요 메뉴",
+    "home": "홈",
+    "market": "마켓",
+    "post": "글쓰기",
+    "deals": "거래",
+    "company": "내 업체"
+  },
+  "feed": {
+    "title": "피드",
+    "filterAll": "전체",
+    "kinds": {
+      "sell": "팝니다",
+      "buy": "구합니다",
+      "deal": "특가",
+      "news": "소식",
+      "done": "거래 완료"
+    },
+    "empty": "아직 글이 없습니다. 첫 글을 올려 보세요.",
+    "emptyFiltered": "이 종류의 글이 아직 없습니다.",
+    "newPost": "글 쓰기",
+    "yourPost": "내 글",
+    "dealEnds": "마감 {when}",
+    "dealEnded": "마감됨",
+    "interest": "관심",
+    "interested": "관심 있음",
+    "interestHint": "글쓴이는 어떤 업체가 관심을 보였는지 볼 수 있습니다.",
+    "interestedCompanies": "관심 있는 업체 ({count})",
+    "save": "저장",
+    "saved": "저장됨",
+    "comments": "질문과 답변 ({count})",
+    "noComments": "아직 질문이 없습니다.",
+    "askPlaceholder": "단가, 수량, 납기 등을 물어보세요",
+    "ask": "질문하기",
+    "reply": "답글",
+    "replyPlaceholder": "답글을 쓰세요",
+    "send": "보내기",
+    "delete": "삭제",
+    "deleteConfirm": "이 글을 완전히 삭제할까요?",
+    "deleteYes": "네, 삭제",
+    "commentDelete": "삭제"
+  },
+  "post": {
+    "title": "새 글",
+    "chooseKind": "어떤 글을 올릴까요?",
+    "kindHints": {
+      "sell": "상품이나 서비스를 팝니다",
+      "buy": "필요한 상품이나 서비스를 구합니다",
+      "deal": "기간 한정 특가",
+      "news": "회사 소식과 홍보",
+      "done": "성사된 거래를 알립니다"
+    },
+    "bodyLabel": "내용",
+    "bodyPlaceholder": "무엇을, 얼마에, 몇 개, 언제까지인지 몇 줄로 적어 주세요.",
+    "contactHint": "전화번호, 이메일, 메신저 ID는 적지 마세요. 견적이 수락되면 연락처가 자동으로 공개됩니다.",
+    "durationLabel": "특가 기간",
+    "durations": {
+      "h24": "24시간",
+      "h48": "48시간",
+      "d7": "7일"
+    },
+    "dealLabel": "어떤 거래인가요?",
+    "dealPlaceholder": "거래를 선택하세요",
+    "noDeals": "아직 거래가 없습니다. 거래를 마친 뒤에 여기서 알릴 수 있습니다.",
+    "submit": "올리기",
+    "changeKind": "종류 바꾸기"
+  },
+  "market": {
+    "title": "마켓",
+    "soon": "업종별로 상품과 서비스를 검색하는 기능을 곧 만듭니다."
+  },
+  "deals": {
+    "title": "거래",
+    "soon": "견적, 문의, 대화가 여기에 모입니다."
   }
 }

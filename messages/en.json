@@ -129,10 +129,22 @@
       "incoterm_ddp": "DDP"
     },
     "size": {
-      "scout": { "name": "Scout", "description": "Early-stage or very small business" },
-      "ranger": { "name": "Ranger", "description": "Growing business with steady customers" },
-      "captain": { "name": "Captain", "description": "Established business with a large team and wide reach" },
-      "titan": { "name": "Titan", "description": "Industry leader operating at large scale" }
+      "scout": {
+        "name": "Scout",
+        "description": "Early-stage or very small business"
+      },
+      "ranger": {
+        "name": "Ranger",
+        "description": "Growing business with steady customers"
+      },
+      "captain": {
+        "name": "Captain",
+        "description": "Established business with a large team and wide reach"
+      },
+      "titan": {
+        "name": "Titan",
+        "description": "Industry leader operating at large scale"
+      }
     }
   },
   "badges": {
@@ -180,6 +192,86 @@
     "invalid_tag": "One of the options is not valid.",
     "role_required": "Choose at least one role.",
     "company_exists": "Your company is already set up.",
-    "not_authenticated": "Your session expired. Please log in again."
+    "not_authenticated": "Your session expired. Please log in again.",
+    "contact_info_not_allowed": "Phone numbers, e-mail addresses and messenger IDs are not allowed in public text. They are shared when a quote is accepted.",
+    "body_required": "Write something first.",
+    "invalid_post_kind": "Choose a post type.",
+    "invalid_duration": "Choose how long the offer lasts.",
+    "deal_required": "Choose the deal you completed."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "market": "Market",
+    "post": "Post",
+    "deals": "Deals",
+    "company": "My company"
+  },
+  "feed": {
+    "title": "Feed",
+    "filterAll": "All",
+    "kinds": {
+      "sell": "For sale",
+      "buy": "Wanted",
+      "deal": "Special deal",
+      "news": "News",
+      "done": "Deal done"
+    },
+    "empty": "No posts yet. Be the first to post.",
+    "emptyFiltered": "No posts of this type yet.",
+    "newPost": "Write a post",
+    "yourPost": "Your post",
+    "dealEnds": "Ends {when}",
+    "dealEnded": "Ended",
+    "interest": "Interested",
+    "interested": "Interested",
+    "interestHint": "The author can see which companies are interested.",
+    "interestedCompanies": "Interested companies ({count})",
+    "save": "Save",
+    "saved": "Saved",
+    "comments": "Questions & answers ({count})",
+    "noComments": "No questions yet.",
+    "askPlaceholder": "Ask about price, quantity or lead time",
+    "ask": "Ask",
+    "reply": "Reply",
+    "replyPlaceholder": "Write a reply",
+    "send": "Send",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this post for good?",
+    "deleteYes": "Yes, delete",
+    "commentDelete": "Remove"
+  },
+  "post": {
+    "title": "New post",
+    "chooseKind": "What do you want to post?",
+    "kindHints": {
+      "sell": "Offer a product or service",
+      "buy": "Ask for a product or service",
+      "deal": "A limited-time offer",
+      "news": "Company news and updates",
+      "done": "Share a deal you completed"
+    },
+    "bodyLabel": "Message",
+    "bodyPlaceholder": "Describe it in a few lines: what, how much, how many, by when.",
+    "contactHint": "Do not include phone numbers, e-mail addresses or messenger IDs. Contact details are shared automatically when a quote is accepted.",
+    "durationLabel": "Offer ends in",
+    "durations": {
+      "h24": "24 hours",
+      "h48": "48 hours",
+      "d7": "7 days"
+    },
+    "dealLabel": "Which deal?",
+    "dealPlaceholder": "Choose a deal",
+    "noDeals": "You have no deals yet. Finish a deal first, then share it here.",
+    "submit": "Post",
+    "changeKind": "Change type"
+  },
+  "market": {
+    "title": "Market",
+    "soon": "Search products and services by industry is coming next."
+  },
+  "deals": {
+    "title": "Deals",
+    "soon": "Quotes, inquiries and chats will appear here."
   }
 }
