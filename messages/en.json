@@ -330,7 +330,8 @@
     "productHint": "Buyers answer this post by requesting a quote on the product or service you choose.",
     "productPlaceholder": "Choose one of your published listings",
     "noProducts": "You have no published product or service. Publish a listing first; buyers answer it with a request for quotes.",
-    "newProduct": "Add a listing"
+    "newProduct": "Add a listing",
+    "autoDone": "Deal completed: {title}, with {company}."
   },
   "market": {
     "title": "Market",
@@ -541,7 +542,8 @@
       "cancelConfirm": "Cancel this deal? The other company is told. This cannot be undone.",
       "cancelYes": "Yes, cancel deal",
       "back": "Back",
-      "sellerWaits": "The buyer marks the deal as completed once everything has arrived."
+      "sellerWaits": "The buyer marks the deal as completed once everything has arrived.",
+      "share": "Share it on the feed as a \"Deal done\" post"
     },
     "review": {
       "title": "Reviews",

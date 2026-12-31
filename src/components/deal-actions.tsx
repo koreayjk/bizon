@@ -33,6 +33,10 @@ export function DealActions({ dealId, canComplete }: { dealId: string; canComple
         <form action={doneAction} className="space-y-3 rounded-lg border border-line bg-brand-50 p-3">
           <input type="hidden" name="dealId" value={dealId} />
           <p className="text-sm text-ink">{t("completeConfirm")}</p>
+          <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+            <input type="checkbox" name="share" defaultChecked className="h-5 w-5" />
+            {t("share")}
+          </label>
           <div className="flex gap-2">
             <Button type="submit" disabled={donePending}>
               {t("completeYes")}

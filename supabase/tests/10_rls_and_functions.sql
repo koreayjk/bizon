@@ -681,3 +681,35 @@ begin
   perform t.su();
   update public.products set status = 'published' where id = p_live;
 end $$;
+
+-- 21. done posts: completed deals only, once per company --------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        C uuid := 'c0000000-0000-0000-0000-00000000000c';
+        ca uuid := t.id('ca'); cb uuid := t.id('cb'); cc uuid := t.id('cc');
+        d_done uuid; d_cancelled uuid; d_active uuid; r uuid; q uuid;
+begin
+  select id into d_done from public.deals where status = 'completed' and id <> t.id('deal') limit 1;
+  select id into d_cancelled from public.deals where status = 'cancelled' limit 1;
+  insert into public.rfqs (buyer_company_id, title, quantity, status) values (cb, 'Still running', 10, 'awarded') returning id into r;
+  insert into public.quotes (rfq_id, seller_company_id, unit_price_minor, currency, status) values (r, ca, 100, 'USD', 'accepted') returning id into q;
+  insert into public.deals (rfq_id, quote_id, buyer_company_id, seller_company_id) values (r, q, cb, ca) returning id into d_active;
+
+  perform t.as_user(B);
+  perform t.fails('done post for an active deal', format($q$insert into public.posts (company_id, kind, body, deal_id) values (%L,'done','Finished!',%L)$q$, cb, d_active), 'row-level security');
+  perform t.fails('done post for a cancelled deal', format($q$insert into public.posts (company_id, kind, body, deal_id) values (%L,'done','Finished!',%L)$q$, cb, d_cancelled), 'row-level security');
+  insert into public.posts (company_id, kind, body, deal_id) values (cb, 'done', 'Deal completed: Deal one, with Alpha Foods.', d_done);
+  perform t.fails('second done post for the same deal and company', format($q$insert into public.posts (company_id, kind, body, deal_id) values (%L,'done','Again',%L)$q$, cb, d_done), 'posts_one_done_per_deal_company');
+  perform t.su();
+
+  -- the other company may post its own
+  perform t.as_user(A);
+  insert into public.posts (company_id, kind, body, deal_id) values (ca, 'done', 'Delivered on time.', d_done);
+  perform t.fails('A cannot post as B', format($q$insert into public.posts (company_id, kind, body, deal_id) values (%L,'done','x',%L)$q$, cb, d_done), 'row-level security');
+  perform t.su();
+
+  perform t.as_user(C);
+  perform t.fails('outsider cannot post a deal', format($q$insert into public.posts (company_id, kind, body, deal_id) values (%L,'done','x',%L)$q$, cc, d_done), 'row-level security');
+  perform t.rows('the feed shows both done posts', format($q$select 1 from public.posts where kind = 'done' and deal_id = %L$q$, d_done), 2);
+  perform t.su();
+end $$;

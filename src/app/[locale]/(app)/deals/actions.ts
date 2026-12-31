@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -141,12 +142,32 @@ const dealError = (m: string | undefined) => {
 
 export type DealActionState = { error?: string } | undefined;
 
+/**
+ * Posts a "deal done" item to the feed for the buyer who just completed a deal. Best effort: the deal is already
+ * completed, so a failed post (e.g. already shared) is ignored; the buyer can still share it by hand.
+ */
+async function shareCompletedDeal(dealId: string) {
+  const { supabase, company, locale } = await getAppContext();
+  const { data } = await supabase
+    .from("deals")
+    .select("rfq:rfqs(title), seller:companies!deals_seller_company_id_fkey(name)")
+    .eq("id", dealId)
+    .maybeSingle();
+  const row = data as unknown as { rfq: { title: string } | null; seller: { name: string } | null } | null;
+  if (!row?.rfq || !row.seller) return;
+  const t = await getTranslations({ locale, namespace: "post" });
+  await supabase
+    .from("posts")
+    .insert({ company_id: company.id, kind: "done", body: t("autoDone", { title: row.rfq.title, company: row.seller.name }), deal_id: dealId });
+}
+
 async function changeDeal(formData: FormData, fn: "complete_deal" | "cancel_deal"): Promise<DealActionState> {
   const { supabase, locale } = await getAppContext();
   const id = z.string().uuid().safeParse(formData.get("dealId"));
   if (!id.success) return { error: "not_found" };
   const { error } = await supabase.rpc(fn, { p_deal_id: id.data });
   if (error) return { error: dealError(error.message) };
+  if (fn === "complete_deal" && formData.get("share") === "on") await shareCompletedDeal(id.data);
   revalidatePath(`/${locale}/deals`, "layout");
   redirect(`/${locale}/deals/deal/${id.data}`);
 }
