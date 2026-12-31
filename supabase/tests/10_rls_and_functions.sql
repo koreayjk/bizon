@@ -732,3 +732,70 @@ begin
   perform t.fails('contact info still blocked in deal posts', format($q$insert into public.posts (company_id, kind, body, expires_at, product_id) values (%L,'deal','Call 010-1234-5678', now() + interval '1 day', %L)$q$, ca, p_live), 'contact_info_not_allowed');
   perform t.su();
 end $$;
+
+-- 23. e-mail / push: preferences, subscriptions, claiming deliveries ------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        C uuid := 'c0000000-0000-0000-0000-00000000000c'; n int; r record;
+begin
+  -- drain whatever earlier sections created
+  execute 'set role service_role'; perform * from public.claim_notification_deliveries(200); perform t.su();
+
+  perform t.as_anon();
+  perform t.fails('anonymous visitor cannot claim deliveries', 'select * from public.claim_notification_deliveries(5)', 'permission denied');
+  perform t.su();
+  perform t.as_user(A);
+  perform t.fails('signed-in user cannot claim deliveries', 'select * from public.claim_notification_deliveries(5)', 'permission denied');
+  perform t.fails('dispatched_at is not writable', format('update public.notifications set dispatched_at = null where user_id = %L', A), 'permission denied');
+  perform t.su();
+
+  -- preferences: own row only
+  perform t.as_user(A);
+  insert into public.notification_preferences (user_id, email_enabled, push_enabled) values (A, false, true);
+  update public.notification_preferences set push_enabled = false where user_id = A;
+  perform t.fails('preferences for someone else', format('insert into public.notification_preferences (user_id) values (%L)', B), 'row-level security');
+  perform t.su();
+  perform t.as_user(B);
+  perform t.rows('preferences are private', 'select 1 from public.notification_preferences', 0);
+  perform t.su();
+
+  -- subscriptions: own only, https only, deletable
+  perform t.as_user(B);
+  insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values (B, 'https://push.example/abc123', 'BPublicKeyPublicKeyPublicKey', 'authsecretauthsecret');
+  perform t.fails('subscription for someone else', format($q$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values (%L,'https://push.example/zzz111','BPublicKeyPublicKeyPublicKey','authsecretauthsecret')$q$, A), 'row-level security');
+  perform t.fails('endpoint must be https', format($q$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values (%L,'http://push.example/zzz111','BPublicKeyPublicKeyPublicKey','authsecretauthsecret')$q$, B), 'check constraint');
+  perform t.fails('same endpoint twice', format($q$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values (%L,'https://push.example/abc123','BPublicKeyPublicKeyPublicKey','authsecretauthsecret')$q$, B), 'duplicate key');
+  perform t.su();
+  perform t.as_user(A);
+  perform t.rows('subscriptions are private', 'select 1 from public.push_subscriptions', 0);
+  perform t.su();
+
+  -- claiming: A turned e-mail and push off, B has a subscription, C has no preferences
+  insert into public.notifications (user_id, type, payload) values
+    (A, 'quote_received', '{}'), (B, 'quote_accepted', '{"deal_id":"11111111-1111-4111-8111-111111111111"}'), (C, 'deal_cancelled', '{}');
+  execute 'set role service_role';
+  select count(*) into n from public.claim_notification_deliveries(2);
+  if n <> 2 then raise exception 'FAIL claim limit: got %', n; end if;
+  raise notice 'ok   a batch is limited  (% rows)', n;
+  perform t.su();
+  execute 'set role service_role';
+  select * into r from public.claim_notification_deliveries(50) where type = 'deal_cancelled';
+  perform t.su();
+  -- the third one was claimed in the second call; check delivery data with a fresh trio
+  insert into public.notifications (user_id, type, payload) values (A, 'review_received', '{}'), (B, 'review_received', '{}'), (C, 'review_received', '{}');
+  execute 'set role service_role';
+  create temp table claimed on commit drop as select * from public.claim_notification_deliveries(50);
+  perform t.su();
+  if (select cl.email_enabled or cl.push_enabled from claimed cl join auth.users u on u.email = cl.email where u.id = A) then raise exception 'FAIL A prefs not respected'; end if;
+  raise notice 'ok   preferences are returned  (A: e-mail and push off)';
+  if (select jsonb_array_length(cl.subscriptions) from claimed cl join auth.users u on u.email = cl.email where u.id = B) <> 1 then raise exception 'FAIL B subscription'; end if;
+  raise notice 'ok   subscriptions are returned';
+  if not (select cl.email_enabled and cl.push_enabled and cl.subscriptions = '[]'::jsonb from claimed cl join auth.users u on u.email = cl.email where u.id = C) then raise exception 'FAIL C defaults'; end if;
+  raise notice 'ok   no preferences means both on, no subscriptions';
+  execute 'set role service_role';
+  select count(*) into n from public.claim_notification_deliveries(50);
+  perform t.su();
+  if n <> 0 then raise exception 'FAIL claimed twice: %', n; end if;
+  raise notice 'ok   a notification is claimed once  (0 rows the second time)';
+  perform t.rows('claimed rows are marked', 'select 1 from public.notifications where dispatched_at is null', 0);
+end $$;

@@ -1,7 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Button, Card } from "@/components/ui";
+import { Link } from "@/i18n/navigation";
 import { getAppContext } from "@/lib/app-context";
-import type { NotificationRow } from "@/lib/notifications";
+import { notificationTextKey, type NotificationRow } from "@/lib/notifications";
 import { currentTime, relativeTime } from "@/lib/time";
 import { markAllReadAction, openNotificationAction } from "./actions";
 
@@ -19,28 +20,15 @@ export default async function NotificationsPage() {
   const items = (data ?? []) as unknown as NotificationRow[];
   const unread = items.filter((n) => !n.read_at).length;
 
-  const text = (n: NotificationRow) => {
-    switch (n.type) {
-      case "verification_reviewed":
-        return t(n.payload?.approved ? "types.verification_approved" : "types.verification_rejected");
-      case "quote_received":
-      case "quote_accepted":
-      case "quote_rejected":
-      case "message_received":
-      case "deal_completed":
-      case "deal_cancelled":
-      case "review_received":
-      case "verification_submitted":
-        return t(`types.${n.type}`);
-      default:
-        return t("types.other");
-    }
-  };
+  const text = (n: NotificationRow) => t(notificationTextKey(n));
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-brand-900">{t("title")}</h1>
+        <Link href="/notifications/settings" className="inline-flex min-h-11 items-center text-brand-600 underline">
+          {t("settingsLink")}
+        </Link>
         {unread > 0 && (
           <form action={markAllReadAction}>
             <Button type="submit" variant="secondary">

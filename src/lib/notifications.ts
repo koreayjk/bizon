@@ -52,4 +52,15 @@ export function notificationHref(n: Pick<NotificationRow, "type" | "payload">): 
   }
 }
 
+type TextKey =
+  | "types.quote_received" | "types.quote_accepted" | "types.quote_rejected" | "types.message_received"
+  | "types.verification_approved" | "types.verification_rejected" | "types.deal_completed" | "types.deal_cancelled"
+  | "types.review_received" | "types.verification_submitted" | "types.other";
+
+/** The `notifications.types.*` message key that describes a notification. */
+export function notificationTextKey(n: Pick<NotificationRow, "type" | "payload">): TextKey {
+  if (n.type === "verification_reviewed") return n.payload?.approved ? "types.verification_approved" : "types.verification_rejected";
+  return isNotificationType(n.type) ? (`types.${n.type}` as TextKey) : "types.other";
+}
+
 export const MAX_BADGE = 99;

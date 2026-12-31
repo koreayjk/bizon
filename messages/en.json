@@ -583,7 +583,32 @@
       "deal_cancelled": "A deal was cancelled.",
       "review_received": "You received a review.",
       "verification_submitted": "A new verification application is waiting for review."
-    }
+    },
+    "emailOpen": "Open in the app",
+    "settings": {
+      "title": "Notification settings",
+      "back": "Back to notifications",
+      "intro": "Choose how you want to hear about quotes, deals and messages. The notifications in the app always stay.",
+      "email": "E-mail",
+      "emailHint": "Get an e-mail when something new needs your attention.",
+      "push": "Browser push",
+      "pushHint": "Get a pop-up on devices where you turned push on.",
+      "save": "Save settings",
+      "saved": "Settings saved.",
+      "deviceTitle": "This device",
+      "enableDevice": "Turn on push on this device",
+      "disableDevice": "Turn off push on this device",
+      "pushError": "Could not change push on this device. Try again.",
+      "device": {
+        "checking": "Checking this device…",
+        "unsupported": "This browser does not support push. On iPhone, add the app to your Home Screen first.",
+        "not_configured": "Push is not set up yet.",
+        "denied": "Notifications are blocked for this site. Allow them in your browser settings.",
+        "off": "Push is off on this device.",
+        "on": "Push is on for this device."
+      }
+    },
+    "settingsLink": "Notification settings"
   },
   "profile": {
     "since": "Member since {date}",
