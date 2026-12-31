@@ -209,7 +209,17 @@
     "not_found": "This listing was not found.",
     "invalid_quantity": "Enter a whole-number quantity.",
     "quantity_required": "Enter a quantity of 1 or more.",
-    "invalid_date": "Enter a valid date."
+    "invalid_date": "Enter a valid date.",
+    "insufficient_credits": "Not enough credits.",
+    "rfq_not_open": "This request is no longer open.",
+    "own_rfq": "You cannot quote your own request.",
+    "already_quoted": "You have already sent a quote for this request.",
+    "invalid_input": "Check the quote details and try again.",
+    "not_allowed": "You are not allowed to do that.",
+    "quote_not_available": "This quote is no longer available.",
+    "invalid_min_qty": "Enter a minimum quantity of 1 or more.",
+    "invalid_lead_time": "Enter the lead time in days (0 to 730).",
+    "company_required": "Create your company profile first."
   },
   "nav": {
     "label": "Main navigation",
@@ -358,7 +368,9 @@
     "newRequest": "Request a quote",
     "empty": {
       "sent": "You have not sent any requests yet.",
-      "open": "No open requests right now."
+      "open": "No open requests right now.",
+      "quoted": "You have not sent any quotes yet.",
+      "deals": "No deals yet. A deal starts when a buyer accepts a quote."
     },
     "status": {
       "open": "Open",
@@ -382,8 +394,7 @@
       "about": "Regarding listing",
       "closeRequest": "Close request",
       "cancelRequest": "Cancel request",
-      "reopen": "Reopen",
-      "quotesSoon": "Sending and comparing quotes is coming next. Contact details are shared when a quote is accepted."
+      "reopen": "Reopen"
     },
     "form": {
       "title": "Request a quote",
@@ -409,6 +420,61 @@
       "days": "{n} days",
       "send": "Send request",
       "contactHint": "Do not include phone numbers, e-mail addresses or messenger IDs. Contact details are shared when a quote is accepted."
+    },
+    "quote": {
+      "formTitle": "Send a quote",
+      "price": "Unit price",
+      "currency": "Currency",
+      "minQty": "Minimum quantity",
+      "leadTime": "Lead time (days)",
+      "terms": "Terms",
+      "termsPlaceholder": "Payment, shipping basis, validity (for example FOB Busan).",
+      "contactHint": "Do not include phone numbers, e-mail addresses or messenger IDs. They are shared when the buyer accepts.",
+      "send": "Send quote",
+      "cost": "Sending a quote costs {cost} credits. Your balance: {balance}.",
+      "insufficient": "Not enough credits to send a quote. Your balance: {balance}, needed: {cost}.",
+      "mine": "Your quote",
+      "received": "Quotes received ({n})",
+      "none": "No quotes yet.",
+      "status": {
+        "submitted": "Pending",
+        "accepted": "Accepted",
+        "rejected": "Not selected",
+        "withdrawn": "Withdrawn"
+      },
+      "minQtyLabel": "Min. quantity {n}",
+      "leadDays": "Lead time {n} days",
+      "accept": "Accept this quote",
+      "acceptConfirm": "Accept this quote? The other quotes will be declined and you and the seller will see each other's contact details. This cannot be undone.",
+      "acceptYes": "Yes, accept",
+      "cancel": "Cancel",
+      "viewDeal": "View deal",
+      "closedNote": "This request is no longer open for quotes.",
+      "wonNote": "This request was awarded to another seller."
+    },
+    "tabQuoted": "My quotes",
+    "tabDeals": "My deals",
+    "deal": {
+      "title": "Deal",
+      "backList": "Back to deals",
+      "status": {
+        "active": "In progress",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "counterpart": "Your counterpart",
+      "contact": "Contact details",
+      "contactNote": "Shared because the quote was accepted.",
+      "noContacts": "They have not added contact details yet.",
+      "phone": "Phone",
+      "email": "E-mail",
+      "messenger": "Messenger",
+      "address": "Address",
+      "agreed": "Agreed quote",
+      "price": "Unit price",
+      "terms": "Terms",
+      "request": "Request",
+      "chatSoon": "In-app chat is coming next."
     }
   }
 }

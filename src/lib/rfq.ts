@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isCurrency, toMinor } from "@/lib/money";
 
 export const RFQ_VALID_DAYS = [7, 14, 30] as const;
-export const RFQ_TABS = ["sent", "open"] as const;
+export const RFQ_TABS = ["sent", "open", "quoted", "deals"] as const;
 export type RfqTab = (typeof RFQ_TABS)[number];
 export type RfqStatus = "open" | "closed" | "awarded" | "cancelled" | "expired";
 

@@ -3,7 +3,12 @@ import { notFound } from "next/navigation";
 import { SizeBadge, VerificationBadge } from "@/components/badges";
 import { KIND_TONE } from "@/components/listing-card";
 import { displayStatus } from "@/components/rfq-card";
-import { Button, Card } from "@/components/ui";
+import { AcceptQuoteButton } from "@/components/accept-quote-button";
+import { QuoteCard } from "@/components/quote-card";
+import { QuoteForm } from "@/components/quote-form";
+import { buttonClass, Button, Card } from "@/components/ui";
+import { settingDefaults } from "@config/defaults";
+import { QUOTE_SELECT, type Quote } from "@/lib/quote";
 import { Link } from "@/i18n/navigation";
 import { getAppContext } from "@/lib/app-context";
 import { formatMoney } from "@/lib/money";
@@ -32,11 +37,31 @@ export default async function RfqPage({ params }: { params: Promise<{ id: string
     r.needed_by ? t("neededBy", { date: fmtDate(r.needed_by) }) : null,
     r.expires_at && status === "open" ? t("validUntil", { date: fmtDate(r.expires_at) }) : null,
   ].filter(Boolean) as string[];
+  const open = r.status === "open" && !(r.expires_at && new Date(r.expires_at).getTime() <= now);
+
+  // Buyer: every quote on the request (price order). Seller: only their own quote (RLS).
+  const { data: qdata } = mine
+    ? await supabase.from("quotes").select(QUOTE_SELECT).eq("rfq_id", r.id).order("unit_price_minor", { ascending: true })
+    : await supabase.from("quotes").select(QUOTE_SELECT).eq("rfq_id", r.id).eq("seller_company_id", company.id);
+  const quotes = (qdata ?? []) as unknown as Quote[];
+  const myQuote = mine ? null : (quotes[0] ?? null);
+  const { data: deal } = await supabase.from("deals").select("id").eq("rfq_id", r.id).maybeSingle();
+
+  let cost: number = settingDefaults["credits.quote_cost"];
+  let balance = 0;
+  if (!mine && open && !myQuote) {
+    const [{ data: setting }, { data: bal }] = await Promise.all([
+      supabase.from("app_settings").select("value").eq("key", "credits.quote_cost").maybeSingle(),
+      supabase.rpc("credit_balance", { p_company_id: company.id }),
+    ]);
+    if (typeof setting?.value === "number") cost = setting.value;
+    balance = typeof bal === "number" ? bal : 0;
+  }
   const ship = [r.ship_to_city, r.ship_to_country ? country(r.ship_to_country) : null].filter(Boolean).join(", ");
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <Link href="/deals" className="text-sm text-brand-600 underline">
+      <Link href="/deals" className="block text-sm text-brand-600 underline">
         {t("back")}
       </Link>
 
@@ -119,7 +144,35 @@ export default async function RfqPage({ params }: { params: Promise<{ id: string
         </div>
       )}
 
-      <p className="text-sm text-muted">{t("detail.quotesSoon")}</p>
+      {deal && (
+        <Link href={`/deals/deal/${deal.id}`} className={`${buttonClass("primary")} w-full`}>
+          {t("quote.viewDeal")}
+        </Link>
+      )}
+
+      {mine ? (
+        <section className="space-y-3">
+          <h2 className="font-semibold text-brand-900">{t("quote.received", { n: quotes.length })}</h2>
+          {quotes.length === 0 ? (
+            <Card className="text-center text-muted">{t("quote.none")}</Card>
+          ) : (
+            quotes.map((q) => (
+              <QuoteCard key={q.id} quote={q} showSeller>
+                {r.status === "open" && q.status === "submitted" && <AcceptQuoteButton quoteId={q.id} />}
+              </QuoteCard>
+            ))
+          )}
+        </section>
+      ) : myQuote ? (
+        <section className="space-y-3">
+          <h2 className="font-semibold text-brand-900">{t("quote.mine")}</h2>
+          <QuoteCard quote={myQuote} showSeller={false} />
+        </section>
+      ) : open ? (
+        <QuoteForm rfqId={r.id} currency={r.currency} cost={cost} balance={balance} />
+      ) : (
+        <p className="text-sm text-muted">{r.status === "awarded" ? t("quote.wonNote") : t("quote.closedNote")}</p>
+      )}
     </div>
   );
 }

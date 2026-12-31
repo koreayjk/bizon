@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAppContext } from "@/lib/app-context";
 import { parseTarget, rfqSchema } from "@/lib/rfq";
+import { priceToMinor, quoteSchema } from "@/lib/quote";
 
 export type RfqFormState = { error?: string } | undefined;
 
@@ -74,4 +75,58 @@ export async function setRfqStatusAction(formData: FormData) {
   if (!id.success || !["open", "closed", "cancelled"].includes(status)) return;
   await supabase.from("rfqs").update({ status }).eq("id", id.data); // RLS: own company, never 'awarded'
   revalidatePath(`/${locale}/deals`);
+}
+
+export type QuoteFormState = { error?: string } | undefined;
+
+const QUOTE_ERRORS = [
+  "insufficient_credits", "rfq_not_open", "own_rfq", "already_quoted", "invalid_input", "contact_info_not_allowed",
+  "not_allowed", "quote_not_available", "not_authenticated", "company_required",
+] as const;
+const quoteError = (m: string | undefined) => {
+  if (m?.includes("rfq_not_found") || m?.includes("quote_not_found")) return "not_found";
+  return (QUOTE_ERRORS as readonly string[]).find((k) => m?.includes(k)) ?? "generic";
+};
+
+export async function submitQuoteAction(_prev: QuoteFormState, formData: FormData): Promise<QuoteFormState> {
+  const { supabase, locale } = await getAppContext();
+  const parsed = quoteSchema.safeParse({
+    rfqId: formData.get("rfqId") ?? "",
+    price: formData.get("price") ?? "",
+    currency: formData.get("currency") ?? "",
+    minQty: formData.get("minQty") ?? "",
+    leadTime: formData.get("leadTime") ?? "",
+    terms: formData.get("terms") ?? "",
+  });
+  if (!parsed.success) return { error: known(parsed.error.issues[0]?.message) };
+  const v = parsed.data;
+  const price = priceToMinor(v.price, v.currency);
+  if (price === null) return { error: "invalid_price" };
+  if (v.minQty !== null && Number(v.minQty) < 1) return { error: "invalid_min_qty" };
+
+  // submit_quote spends the credit and creates the quote in one transaction.
+  const { error } = await supabase.rpc("submit_quote", {
+    p_rfq_id: v.rfqId,
+    p_unit_price_minor: price,
+    p_currency: v.currency,
+    p_min_qty: v.minQty === null ? null : Number(v.minQty),
+    p_lead_time_days: v.leadTime === null ? null : Number(v.leadTime),
+    p_terms: v.terms,
+  });
+  if (error) return { error: quoteError(error.message) };
+
+  revalidatePath(`/${locale}/deals`);
+  redirect(`/${locale}/deals/${v.rfqId}`);
+}
+
+export async function acceptQuoteAction(_prev: QuoteFormState, formData: FormData): Promise<QuoteFormState> {
+  const { supabase, locale } = await getAppContext();
+  const id = z.string().uuid().safeParse(formData.get("quoteId"));
+  if (!id.success) return { error: "not_found" };
+
+  const { data, error } = await supabase.rpc("accept_quote", { p_quote_id: id.data });
+  if (error || !data) return { error: quoteError(error?.message) };
+
+  revalidatePath(`/${locale}/deals`);
+  redirect(`/${locale}/deals/deal/${data}`);
 }

@@ -26,7 +26,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <Link href="/market" className="text-sm text-brand-600 underline">
+      <Link href="/market" className="block text-sm text-brand-600 underline">
         {t("back")}
       </Link>
 

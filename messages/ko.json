@@ -209,7 +209,17 @@
     "not_found": "등록을 찾을 수 없습니다.",
     "invalid_quantity": "수량은 정수로 입력하세요.",
     "quantity_required": "수량을 1 이상으로 입력하세요.",
-    "invalid_date": "날짜를 올바르게 입력하세요."
+    "invalid_date": "날짜를 올바르게 입력하세요.",
+    "insufficient_credits": "크레딧이 부족합니다.",
+    "rfq_not_open": "이 요청은 더 이상 열려 있지 않습니다.",
+    "own_rfq": "내 요청에는 견적을 보낼 수 없습니다.",
+    "already_quoted": "이미 이 요청에 견적을 보냈습니다.",
+    "invalid_input": "견적 내용을 확인하고 다시 시도하세요.",
+    "not_allowed": "이 작업을 할 수 없습니다.",
+    "quote_not_available": "이 견적은 더 이상 선택할 수 없습니다.",
+    "invalid_min_qty": "최소 수량을 1 이상으로 입력하세요.",
+    "invalid_lead_time": "납기를 일 단위로 입력하세요 (0~730).",
+    "company_required": "먼저 업체 프로필을 만드세요."
   },
   "nav": {
     "label": "주요 메뉴",
@@ -358,7 +368,9 @@
     "newRequest": "견적 요청하기",
     "empty": {
       "sent": "아직 보낸 요청이 없습니다.",
-      "open": "지금 열려 있는 요청이 없습니다."
+      "open": "지금 열려 있는 요청이 없습니다.",
+      "quoted": "아직 보낸 견적이 없습니다.",
+      "deals": "아직 거래가 없습니다. 구매자가 견적을 수락하면 거래가 시작됩니다."
     },
     "status": {
       "open": "진행 중",
@@ -382,8 +394,7 @@
       "about": "관련 등록",
       "closeRequest": "요청 마감",
       "cancelRequest": "요청 취소",
-      "reopen": "다시 열기",
-      "quotesSoon": "견적 보내기와 비교는 곧 만듭니다. 연락처는 견적이 수락되면 공개됩니다."
+      "reopen": "다시 열기"
     },
     "form": {
       "title": "견적 요청",
@@ -409,6 +420,61 @@
       "days": "{n}일",
       "send": "요청 보내기",
       "contactHint": "전화번호, 이메일, 메신저 ID는 적지 마세요. 견적이 수락되면 연락처가 공개됩니다."
+    },
+    "quote": {
+      "formTitle": "견적 보내기",
+      "price": "단가",
+      "currency": "통화",
+      "minQty": "최소 수량",
+      "leadTime": "납기(일)",
+      "terms": "조건",
+      "termsPlaceholder": "결제, 운송 조건 등 (예: FOB 부산)",
+      "contactHint": "전화번호, 이메일, 메신저 ID는 적지 마세요. 구매자가 수락하면 공개됩니다.",
+      "send": "견적 보내기",
+      "cost": "견적을 보내면 크레딧 {cost}개가 사용됩니다. 보유 크레딧: {balance}",
+      "insufficient": "견적을 보낼 크레딧이 부족합니다. 보유: {balance}, 필요: {cost}",
+      "mine": "내가 보낸 견적",
+      "received": "받은 견적 ({n})",
+      "none": "아직 받은 견적이 없습니다.",
+      "status": {
+        "submitted": "대기 중",
+        "accepted": "수락됨",
+        "rejected": "선정되지 않음",
+        "withdrawn": "철회됨"
+      },
+      "minQtyLabel": "최소 수량 {n}",
+      "leadDays": "납기 {n}일",
+      "accept": "이 견적 수락",
+      "acceptConfirm": "이 견적을 수락할까요? 다른 견적은 거절 처리되고, 서로의 연락처가 공개됩니다. 되돌릴 수 없습니다.",
+      "acceptYes": "네, 수락합니다",
+      "cancel": "취소",
+      "viewDeal": "거래 보기",
+      "closedNote": "이 요청은 더 이상 견적을 받지 않습니다.",
+      "wonNote": "이 요청은 다른 판매자에게 선정되었습니다."
+    },
+    "tabQuoted": "보낸 견적",
+    "tabDeals": "성사된 거래",
+    "deal": {
+      "title": "거래",
+      "backList": "거래로",
+      "status": {
+        "active": "진행 중",
+        "completed": "완료",
+        "cancelled": "취소됨"
+      },
+      "counterpart": "거래 상대",
+      "contact": "연락처",
+      "contactNote": "견적이 수락되어 공개된 정보입니다.",
+      "noContacts": "상대가 아직 연락처를 등록하지 않았습니다.",
+      "phone": "전화",
+      "email": "이메일",
+      "messenger": "메신저",
+      "address": "주소",
+      "agreed": "확정된 견적",
+      "price": "단가",
+      "terms": "조건",
+      "request": "요청",
+      "chatSoon": "앱 안 채팅은 곧 만듭니다."
     }
   }
 }

@@ -414,3 +414,19 @@ begin
   insert into public.rfqs (buyer_company_id, title, description, quantity) values (cb, 'Need tea', 'Delivery to Busan by March', 5);
   perform t.su();
 end $$;
+
+-- 13. contact guard on quote terms ---------------------------------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        cb uuid := t.id('cb'); r uuid; q uuid;
+begin
+  perform t.as_user(B);
+  insert into public.rfqs (buyer_company_id, title, quantity) values (cb, 'Guard test request', 3) returning id into r;
+  perform t.su();
+  perform t.as_user(A);
+  perform t.fails('phone in quote terms', format($q$select public.submit_quote(%L, 100, 'USD', 1, 7, 'call 010-1234-5678')$q$, r), 'contact_info_not_allowed');
+  perform t.fails('email in quote terms', format($q$select public.submit_quote(%L, 100, 'USD', 1, 7, 'me@firm.com')$q$, r), 'contact_info_not_allowed');
+  q := public.submit_quote(r, 100, 'USD', 1, 7, 'FOB Busan, 30% deposit');
+  perform t.su();
+  perform t.rows('rejected attempts left no quote behind', format('select 1 from public.quotes where rfq_id = %L', r), 1);
+end $$;
