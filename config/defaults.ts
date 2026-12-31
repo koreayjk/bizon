@@ -7,6 +7,7 @@ export const settingDefaults = {
   "credits.quote_cost": 1,
   "credits.signup_bonus": 10,
   "profile.max_categories": 5,
+  "verification.max_documents": 5,
 } as const;
 
 export type SettingKey = keyof typeof settingDefaults;

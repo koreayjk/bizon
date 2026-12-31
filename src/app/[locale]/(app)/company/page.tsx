@@ -9,12 +9,12 @@ export default async function CompanyPage() {
   const locale = await getLocale();
   const t = await getTranslations("home");
   const tp = await getTranslations("profile");
+  const tv = await getTranslations("verification");
   const { supabase, company } = await getAppContext();
 
   const { data: logoRow } = await supabase.from("companies").select("logo_path").eq("id", company.id).maybeSingle();
   const { data: balance } = await supabase.rpc("credit_balance", { p_company_id: company.id });
   const country = new Intl.DisplayNames([locale], { type: "region" }).of(company.country_code) ?? company.country_code;
-  const soon = ["rfq", "browse", "products", "verify"] as const;
 
   return (
     <div className="space-y-6">
@@ -50,16 +50,12 @@ export default async function CompanyPage() {
         </Card>
       </div>
 
-      <Card className="space-y-3">
-        <h2 className="font-semibold text-brand-900">{t("soonTitle")}</h2>
-        <ul className="space-y-1.5 text-muted">
-          {soon.map((s) => (
-            <li key={s} className="flex gap-2">
-              <span aria-hidden className="text-brand-300">○</span>
-              {t(`soon.${s}`)}
-            </li>
-          ))}
-        </ul>
+      <Card className="space-y-2">
+        <h2 className="font-semibold text-brand-900">{tv("title")}</h2>
+        <p className="text-sm text-muted">{tv(`levelInfo.${company.verification_level}`)}</p>
+        <Link href="/company/verification" className={buttonClass("secondary")}>
+          {company.verification_level === "advanced_verified" ? tv("manage") : tv("apply")}
+        </Link>
       </Card>
     </div>
   );

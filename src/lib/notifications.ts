@@ -43,7 +43,7 @@ export function notificationHref(n: Pick<NotificationRow, "type" | "payload">): 
       return deal ? `/deals/deal/${deal}/chat` : null;
     }
     case "verification_reviewed":
-      return "/company";
+      return "/company/verification";
     default:
       return null;
   }

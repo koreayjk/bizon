@@ -243,8 +243,8 @@ declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-00
         ca uuid := t.id('ca'); cb uuid := t.id('cb'); v uuid;
 begin
   perform t.as_user(A);
-  insert into public.verifications (company_id, requested_level, document_paths) values (ca, 'business_verified', array[ca::text || '/license.pdf']) returning id into v;
-  perform t.fails('cannot apply for another company', format('insert into public.verifications (company_id, requested_level) values (%L, %L)', cb, 'business_verified'), 'row-level security');
+  v := public.submit_verification('business_verified', array[ca::text || '/license.pdf']);
+  perform t.fails('cannot apply with another company document', format($q$select public.submit_verification('advanced_verified', array[%L])$q$, cb::text || '/license.pdf'), 'business_required|invalid_document');
   perform t.fails('cannot self-approve (column)', format('insert into public.verifications (company_id, requested_level, status) values (%L,%L,%L)', ca, 'advanced_verified', 'approved'), 'permission denied');
   perform t.fails('cannot update verification', format('update public.verifications set status = %L where id = %L', 'approved', v), 'permission denied');
   perform t.fails('non-admin cannot review', format('select public.review_verification(%L, true)', v), 'not_allowed');
@@ -552,5 +552,47 @@ begin
   perform t.su();
   perform t.as_anon();
   perform t.fails('anon cannot complete', format('select public.complete_deal(%L)', d1), 'permission denied');
+  perform t.su();
+end $$;
+
+-- 17. verification applications --------------------------------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        D uuid := 'd0000000-0000-0000-0000-00000000000d';
+        ca uuid := t.id('ca'); cb uuid := t.id('cb'); v1 uuid;
+        own text := t.id('cb')::text || '/doc1.pdf';
+begin
+  update public.profiles set is_admin = false where id = B;  -- B was bootstrapped as admin in section 7
+  perform t.as_user(B);
+  perform t.fails('direct insert is closed', format($q$insert into public.verifications (company_id, requested_level) values (%L, 'business_verified')$q$, cb), 'permission denied');
+  perform t.fails('advanced needs business first', format($q$select public.submit_verification('advanced_verified', array[%L])$q$, own), 'business_required');
+  perform t.fails('unverified is not a level to apply for', format($q$select public.submit_verification('unverified', array[%L])$q$, own), 'invalid_level');
+  perform t.fails('no documents', $q$select public.submit_verification('business_verified', '{}')$q$, 'documents_required');
+  perform t.fails('document in another company folder', format($q$select public.submit_verification('business_verified', array[%L])$q$, ca::text || '/x.pdf'), 'invalid_document');
+  perform t.fails('path traversal', format($q$select public.submit_verification('business_verified', array[%L])$q$, cb::text || '/../' || ca::text || '/x.pdf'), 'invalid_document');
+  perform t.fails('too many documents', format($q$select public.submit_verification('business_verified', array[%L,%L,%L,%L,%L,%L])$q$, cb::text||'/1', cb::text||'/2', cb::text||'/3', cb::text||'/4', cb::text||'/5', cb::text||'/6'), 'too_many_documents');
+  v1 := public.submit_verification('business_verified', array[own, own, cb::text || '/doc2.png'], '  Registered 2020  ');
+  perform t.fails('second open application for the same level', format($q$select public.submit_verification('business_verified', array[%L])$q$, own), 'already_pending');
+  perform t.rows('applicant sees own application', 'select 1 from public.verifications', 1);
+  perform t.su();
+  if (select cardinality(document_paths)::text || applicant_note || status::text from public.verifications where id = v1) <> '2Registered 2020pending' then raise exception 'application stored wrongly'; end if;
+  if (select verification_level::text from public.companies where id = cb) <> 'unverified' then raise exception 'applying must not change the level'; end if;
+
+  perform t.as_user(A); perform t.rows('other company cannot see it', 'select 1 from public.verifications where company_id = ' || quote_literal(cb), 0); perform t.su();
+  perform t.as_user(D);
+  perform t.fails('user without company', format($q$select public.submit_verification('business_verified', array[%L])$q$, own), 'company_required');
+  perform t.su();
+  perform t.as_anon();
+  perform t.fails('anon cannot apply', format($q$select public.submit_verification('business_verified', array[%L])$q$, own), 'permission denied');
+  perform t.su();
+
+  -- after an admin approves, the next level opens and the same level is closed
+  update public.profiles set is_admin = true where id = A;
+  perform t.as_user(A); perform public.review_verification(v1, true, 'ok'); perform t.su();
+  update public.profiles set is_admin = false where id = A;
+  perform t.as_user(B);
+  perform t.fails('already at this level', format($q$select public.submit_verification('business_verified', array[%L])$q$, own), 'already_verified');
+  perform public.submit_verification('advanced_verified', array[own]);
+  perform t.rows('history shows both', 'select 1 from public.verifications', 2);
   perform t.su();
 end $$;

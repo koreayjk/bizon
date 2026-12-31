@@ -164,14 +164,7 @@
     "welcome": "Welcome, {company}",
     "creditsTitle": "Quote credits",
     "creditsHint": "One credit is used each time you send a quote.",
-    "profileTitle": "Your company",
-    "soonTitle": "Coming next",
-    "soon": {
-      "rfq": "Post a request for quotes",
-      "browse": "Browse buyer requests in your industries",
-      "products": "List your products",
-      "verify": "Get your business verified"
-    }
+    "profileTitle": "Your company"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -224,7 +217,15 @@
     "invalid_logo": "The logo is not valid. Upload it again.",
     "deal_not_active": "This deal is no longer in progress.",
     "invalid_rating": "Choose a rating from 1 to 5.",
-    "already_reviewed": "You have already reviewed this deal."
+    "already_reviewed": "You have already reviewed this deal.",
+    "documents_required": "Add at least one document.",
+    "too_many_documents": "You added too many documents.",
+    "invalid_document": "A document is not valid. Upload it again.",
+    "invalid_note": "The note is too long.",
+    "invalid_level": "This level is not available.",
+    "already_verified": "Your company already has this level.",
+    "business_required": "Get Business Verified first.",
+    "already_pending": "You already have an application under review."
   },
   "nav": {
     "label": "Main navigation",
@@ -561,5 +562,52 @@
       "uploading": "Uploading…",
       "publicHint": "This text is public. Do not include phone numbers or e-mail addresses; add them under Contact."
     }
+  },
+  "verification": {
+    "title": "Verification",
+    "back": "Back to my company",
+    "sent": "Application sent. We will review your documents and notify you.",
+    "current": "Current level",
+    "levelInfo": {
+      "unverified": "Your company has not been verified yet. Verified companies are trusted more by buyers and sellers.",
+      "business_verified": "We confirmed your business documents. You can apply for Advanced Verified next.",
+      "advanced_verified": "Your company is verified on site or by track record."
+    },
+    "levels": {
+      "business_verified": "Business Verified",
+      "advanced_verified": "Advanced Verified"
+    },
+    "maxed": "You have the highest verification level.",
+    "applyTitle": "Apply for {level}",
+    "requirements": {
+      "business_verified": "Upload your business registration certificate or an equivalent official document that shows your company name and registration number.",
+      "advanced_verified": "Upload evidence of your operations, for example factory or warehouse photos, export records, certificates or customer references."
+    },
+    "privateNote": "Only you and the Bizon review team can see these documents. They are never shown on your profile.",
+    "pendingTitle": "{level}: under review",
+    "pendingBody": "Your application is being reviewed. You will get a notification when there is a result.",
+    "history": "Your applications",
+    "noHistory": "No applications yet.",
+    "status": {
+      "pending": "Under review",
+      "approved": "Approved",
+      "rejected": "Not approved"
+    },
+    "submitted": "Sent {when}",
+    "docCount": "{n, plural, one {# document} other {# documents}}",
+    "reviewNote": "Reviewer's note",
+    "form": {
+      "documents": "Documents",
+      "documentsHint": "PDF, PNG or JPG, up to 10 MB each, up to {max} files.",
+      "choose": "Add documents",
+      "uploading": "Uploading…",
+      "remove": "Remove",
+      "note": "Note for the reviewer",
+      "noteHint": "Anything that helps us check your company.",
+      "optional": "Optional",
+      "submit": "Send application"
+    },
+    "apply": "Get verified",
+    "manage": "View verification"
   }
 }
