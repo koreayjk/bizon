@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { SizeBadge, VerificationBadge } from "@/components/badges";
-import { Card } from "@/components/ui";
+import { buttonClass, Card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getAppContext } from "@/lib/app-context";
 import { formatMoney } from "@/lib/money";
@@ -110,7 +110,9 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
         </Card>
       )}
 
-      <p className="text-sm text-muted">{t("deal.chatSoon")}</p>
+      <Link href={`/deals/deal/${d.id}/chat`} className={`${buttonClass("primary")} w-full`}>
+        {t("chat.open")}
+      </Link>
     </div>
   );
 }

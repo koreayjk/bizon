@@ -219,7 +219,8 @@
     "quote_not_available": "이 견적은 더 이상 선택할 수 없습니다.",
     "invalid_min_qty": "최소 수량을 1 이상으로 입력하세요.",
     "invalid_lead_time": "납기를 일 단위로 입력하세요 (0~730).",
-    "company_required": "먼저 업체 프로필을 만드세요."
+    "company_required": "먼저 업체 프로필을 만드세요.",
+    "message_too_long": "메시지가 너무 깁니다 (최대 4000자)."
   },
   "nav": {
     "label": "주요 메뉴",
@@ -473,8 +474,14 @@
       "agreed": "확정된 견적",
       "price": "단가",
       "terms": "조건",
-      "request": "요청",
-      "chatSoon": "앱 안 채팅은 곧 만듭니다."
+      "request": "요청"
+    },
+    "chat": {
+      "open": "채팅 열기",
+      "back": "거래로",
+      "empty": "아직 메시지가 없습니다. 먼저 인사해 보세요.",
+      "placeholder": "메시지를 입력하세요",
+      "send": "보내기"
     }
   }
 }

@@ -219,7 +219,8 @@
     "quote_not_available": "This quote is no longer available.",
     "invalid_min_qty": "Enter a minimum quantity of 1 or more.",
     "invalid_lead_time": "Enter the lead time in days (0 to 730).",
-    "company_required": "Create your company profile first."
+    "company_required": "Create your company profile first.",
+    "message_too_long": "The message is too long (4000 characters at most)."
   },
   "nav": {
     "label": "Main navigation",
@@ -473,8 +474,14 @@
       "agreed": "Agreed quote",
       "price": "Unit price",
       "terms": "Terms",
-      "request": "Request",
-      "chatSoon": "In-app chat is coming next."
+      "request": "Request"
+    },
+    "chat": {
+      "open": "Open chat",
+      "back": "Back to deal",
+      "empty": "No messages yet. Say hello.",
+      "placeholder": "Write a message",
+      "send": "Send"
     }
   }
 }
