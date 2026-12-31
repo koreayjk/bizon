@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import { CohortBadge, SizeBadge, VerificationBadge } from "@/components/badges";
 import { CompanyLogo } from "@/components/company-logo";
 import { ListingCard, type Listing } from "@/components/listing-card";
-import { buttonClass, Card } from "@/components/ui";
+import { Alert, Button, buttonClass, Card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getAppContext } from "@/lib/app-context";
 import { tagOptionKey } from "@/lib/company-options";
 import { LISTING_SELECT } from "@/lib/listing";
+import { blockCompanyAction, unblockCompanyAction } from "../blocked/actions";
 import { currentTime, relativeTime } from "@/lib/time";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,6 +40,8 @@ export default async function CompanyProfilePage({ params }: { params: Promise<{
   if (!UUID.test(id)) notFound();
   const t = await getTranslations("profile");
   const tOpt = await getTranslations("options");
+  const tb = await getTranslations("blocks");
+  const tr = await getTranslations("report");
   const { supabase, company, locale } = await getAppContext();
   const now = currentTime();
 
@@ -63,6 +66,8 @@ export default async function CompanyProfilePage({ params }: { params: Promise<{
       .order("created_at", { ascending: false })
       .limit(200),
   ]);
+  const { data: blockRow } = mine ? { data: null } : await supabase.from("blocks").select("blocked_company_id").eq("blocked_company_id", p.id).maybeSingle();
+  const iBlocked = blockRow !== null;
   const listings = (listingRows ?? []) as unknown as Listing[];
   const reviews = (reviewRows ?? []) as unknown as Review[];
   const average = reviews.length ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : null;
@@ -95,6 +100,23 @@ export default async function CompanyProfilePage({ params }: { params: Promise<{
             {t("editProfile")}
           </Link>
           <p className="self-center text-sm text-muted">{t("yourProfile")}</p>
+        </div>
+      )}
+
+      {!mine && (
+        <div className="space-y-2">
+          {iBlocked && <Alert tone="info">{tb("profileNotice")}</Alert>}
+          <div className="flex flex-wrap gap-2">
+            <form action={iBlocked ? unblockCompanyAction : blockCompanyAction}>
+              <input type="hidden" name="companyId" value={p.id} />
+              <Button type="submit" variant="secondary">
+                {iBlocked ? tb("unblock") : tb("block")}
+              </Button>
+            </form>
+            <Link href={`/report?type=company&id=${p.id}`} className={buttonClass("ghost")}>
+              {tr("reportCompany")}
+            </Link>
+          </div>
         </div>
       )}
 

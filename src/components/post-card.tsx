@@ -85,14 +85,21 @@ export function PostCard({
         <span className="font-medium text-brand-900">{c.company?.name}</span>{" "}
         <span className="whitespace-pre-wrap break-words text-ink">{c.body}</span>
       </p>
-      {(c.company_id === myCompanyId || mine) && (
-        <form action={deleteCommentAction}>
-          <input type="hidden" name="id" value={c.id} />
-          <button type="submit" className="min-h-8 px-1 text-xs text-muted underline hover:text-danger">
-            {t("commentDelete")}
-          </button>
-        </form>
-      )}
+      <div className="flex shrink-0 items-center gap-1">
+        {c.company_id !== myCompanyId && (
+          <Link href={`/report?type=comment&id=${c.id}`} className="inline-flex min-h-8 items-center px-1 text-xs text-muted underline hover:text-danger">
+            {t("report")}
+          </Link>
+        )}
+        {(c.company_id === myCompanyId || mine) && (
+          <form action={deleteCommentAction}>
+            <input type="hidden" name="id" value={c.id} />
+            <button type="submit" className="min-h-8 px-1 text-xs text-muted underline hover:text-danger">
+              {t("commentDelete")}
+            </button>
+          </form>
+        )}
+      </div>
     </div>
   );
 
@@ -153,6 +160,11 @@ export function PostCard({
             {saved ? t("saved") : t("save")}
           </Button>
         </form>
+        {!mine && (
+          <Link href={`/report?type=post&id=${post.id}`} className="inline-flex min-h-11 items-center px-2 text-sm text-muted underline hover:text-danger">
+            {t("report")}
+          </Link>
+        )}
       </div>
       {!mine && !interested && <p className="text-xs text-muted">{t("interestHint")}</p>}
 

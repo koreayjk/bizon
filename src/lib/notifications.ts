@@ -16,6 +16,7 @@ export const NOTIFICATION_TYPES = [
   "deal_cancelled",
   "review_received",
   "verification_submitted",
+  "report_submitted",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -47,6 +48,8 @@ export function notificationHref(n: Pick<NotificationRow, "type" | "payload">): 
       return "/company/verification";
     case "verification_submitted":
       return "/admin/verifications";
+    case "report_submitted":
+      return "/admin/reports";
     default:
       return null;
   }
@@ -55,7 +58,7 @@ export function notificationHref(n: Pick<NotificationRow, "type" | "payload">): 
 type TextKey =
   | "types.quote_received" | "types.quote_accepted" | "types.quote_rejected" | "types.message_received"
   | "types.verification_approved" | "types.verification_rejected" | "types.deal_completed" | "types.deal_cancelled"
-  | "types.review_received" | "types.verification_submitted" | "types.other";
+  | "types.review_received" | "types.verification_submitted" | "types.report_submitted" | "types.other";
 
 /** The `notifications.types.*` message key that describes a notification. */
 export function notificationTextKey(n: Pick<NotificationRow, "type" | "payload">): TextKey {

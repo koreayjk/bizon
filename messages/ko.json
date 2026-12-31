@@ -234,7 +234,12 @@
     "product_required": "공개 중인 내 상품·서비스를 선택해 주세요.",
     "link_not_available": "선택한 요청 또는 상품이 더 이상 사용할 수 없습니다. 다른 것을 선택해 주세요.",
     "account_has_active_deals": "진행 중인 거래가 있습니다. 거래를 완료하거나 취소한 뒤 삭제해 주세요.",
-    "confirm_required": "확인란을 체크해 주세요."
+    "confirm_required": "확인란을 체크해 주세요.",
+    "cannot_report_self": "내 글은 신고할 수 없습니다.",
+    "target_not_found": "이미 삭제된 내용입니다.",
+    "already_reported": "이미 신고했습니다. 관리자가 확인합니다.",
+    "too_many_reports": "오늘 신고를 많이 보냈습니다. 내일 다시 시도해 주세요.",
+    "reason_required": "신고 사유를 선택해 주세요."
   },
   "nav": {
     "label": "주요 메뉴",
@@ -298,7 +303,8 @@
       "viewMine": "내 상품 보기",
       "requestQuote": "견적 요청하기",
       "ended": "더 이상 볼 수 없는 상품·서비스입니다."
-    }
+    },
+    "report": "신고"
   },
   "post": {
     "title": "새 글",
@@ -585,7 +591,8 @@
       "deal_completed": "거래가 완료 처리되었습니다. 후기를 남길 수 있어요.",
       "deal_cancelled": "거래가 취소되었습니다.",
       "review_received": "새 후기가 도착했습니다.",
-      "verification_submitted": "새 인증 신청이 심사를 기다리고 있습니다."
+      "verification_submitted": "새 인증 신청이 심사를 기다리고 있습니다.",
+      "report_submitted": "새 신고가 접수되었습니다. 확인해 주세요."
     },
     "emailOpen": "앱에서 열기",
     "settings": {
@@ -714,7 +721,27 @@
       "doneRejected": "반려했습니다. 업체에 알림이 갔습니다."
     },
     "manage": "인증 심사",
-    "manageHint": "관리자 계정입니다."
+    "manageHint": "관리자 계정입니다.",
+    "reports": {
+      "title": "신고 처리",
+      "back": "내 업체로 돌아가기",
+      "tabOpen": "처리 대기",
+      "tabResolved": "처리 완료",
+      "emptyOpen": "처리할 신고가 없습니다.",
+      "emptyResolved": "처리한 신고가 없습니다.",
+      "about": "대상 업체",
+      "reportedBy": "신고: {name}",
+      "contentGone": "내용이 삭제되었거나 볼 수 없습니다.",
+      "remove": "내용 삭제",
+      "removeListing": "상품을 마켓에서 내리기",
+      "dismiss": "문제 없음으로 처리",
+      "statusRemoved": "삭제함",
+      "statusDismissed": "문제 없음",
+      "doneRemoved": "내용을 삭제했습니다.",
+      "doneDismissed": "신고를 처리했습니다.",
+      "failed": "신고를 처리하지 못했습니다. 다시 시도해 주세요."
+    },
+    "manageReports": "신고 처리"
   },
   "account": {
     "delete": {
@@ -733,5 +760,51 @@
       "link": "계정 삭제",
       "linkHint": "계정과 데이터를 영구적으로 삭제합니다."
     }
+  },
+  "report": {
+    "title": "신고하기",
+    "back": "피드로 돌아가기",
+    "link": "신고",
+    "reportCompany": "업체 신고",
+    "intro": "무엇이 문제인지 알려 주세요. 관리자가 확인합니다. 신고한 사람은 상대 업체에 알려지지 않습니다.",
+    "reporting": "신고 대상: {kind}",
+    "targets": {
+      "post": "글",
+      "comment": "댓글",
+      "listing": "상품·서비스",
+      "company": "업체"
+    },
+    "reasonLabel": "신고 사유",
+    "reasons": {
+      "spam": "스팸 또는 광고",
+      "scam": "사기 또는 허위",
+      "inappropriate": "부적절하거나 불쾌한 내용",
+      "contact_info": "연락처를 공유해 플랫폼 밖 거래를 유도",
+      "other": "기타"
+    },
+    "note": "자세한 내용",
+    "noteHint": "어떤 부분을 봐야 하는지 알려 주세요.",
+    "optional": "선택",
+    "alsoBlock": "{name} 업체도 차단합니다. 서로의 글과 상품이 보이지 않게 됩니다.",
+    "submit": "신고 보내기",
+    "doneTitle": "신고가 접수되었습니다. 감사합니다.",
+    "doneBody": "관리자가 확인합니다.",
+    "doneBlocked": "업체를 차단했습니다. 내 업체 > 차단한 업체에서 해제할 수 있습니다.",
+    "backHome": "피드로 돌아가기"
+  },
+  "blocks": {
+    "title": "차단한 업체",
+    "back": "내 업체로 돌아가기",
+    "intro": "차단한 업체와는 서로의 글, 댓글, 상품·서비스, 진행 중인 견적 요청이 보이지 않고 견적도 받을 수 없습니다. 이미 시작된 거래와 채팅에는 영향이 없습니다.",
+    "empty": "차단한 업체가 없습니다.",
+    "block": "이 업체 차단",
+    "unblock": "차단 해제",
+    "doneBlocked": "업체를 차단했습니다.",
+    "doneUnblocked": "차단을 해제했습니다.",
+    "failed": "차단하지 못했습니다. 다시 시도해 주세요.",
+    "unknownCompany": "알 수 없는 업체",
+    "link": "차단한 업체",
+    "linkHint": "차단한 업체를 확인하고 해제합니다.",
+    "profileNotice": "차단한 업체입니다. 이 업체의 글과 상품이 보이지 않습니다."
   }
 }

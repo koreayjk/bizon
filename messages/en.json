@@ -234,7 +234,12 @@
     "product_required": "Choose one of your published listings.",
     "link_not_available": "The request or listing you chose is not available any more. Choose another.",
     "account_has_active_deals": "You still have an active deal. Complete or cancel it before deleting your account.",
-    "confirm_required": "Please tick the box to confirm."
+    "confirm_required": "Please tick the box to confirm.",
+    "cannot_report_self": "You cannot report your own content.",
+    "target_not_found": "That content no longer exists.",
+    "already_reported": "You already reported this. An administrator will review it.",
+    "too_many_reports": "You sent many reports today. Please try again tomorrow.",
+    "reason_required": "Choose a reason."
   },
   "nav": {
     "label": "Main navigation",
@@ -298,7 +303,8 @@
       "viewMine": "View my listing",
       "requestQuote": "Request a quote",
       "ended": "This listing is no longer available."
-    }
+    },
+    "report": "Report"
   },
   "post": {
     "title": "New post",
@@ -585,7 +591,8 @@
       "deal_completed": "A deal was marked as completed. You can now leave a review.",
       "deal_cancelled": "A deal was cancelled.",
       "review_received": "You received a review.",
-      "verification_submitted": "A new verification application is waiting for review."
+      "verification_submitted": "A new verification application is waiting for review.",
+      "report_submitted": "A new report is waiting for review."
     },
     "emailOpen": "Open in the app",
     "settings": {
@@ -714,7 +721,27 @@
       "doneRejected": "Rejected. The company was notified."
     },
     "manage": "Review verifications",
-    "manageHint": "You are an administrator."
+    "manageHint": "You are an administrator.",
+    "reports": {
+      "title": "Reports",
+      "back": "Back to my company",
+      "tabOpen": "To review",
+      "tabResolved": "Resolved",
+      "emptyOpen": "No reports waiting for review.",
+      "emptyResolved": "Nothing resolved yet.",
+      "about": "About",
+      "reportedBy": "reported by {name}",
+      "contentGone": "The content no longer exists or you cannot see it.",
+      "remove": "Remove content",
+      "removeListing": "Take listing off the market",
+      "dismiss": "Dismiss report",
+      "statusRemoved": "Removed",
+      "statusDismissed": "Dismissed",
+      "doneRemoved": "Content removed.",
+      "doneDismissed": "Report dismissed.",
+      "failed": "Could not update the report. Please try again."
+    },
+    "manageReports": "Review reports"
   },
   "account": {
     "delete": {
@@ -733,5 +760,51 @@
       "link": "Delete account",
       "linkHint": "Permanently delete your account and data."
     }
+  },
+  "report": {
+    "title": "Report",
+    "back": "Back to feed",
+    "link": "Report",
+    "reportCompany": "Report company",
+    "intro": "Tell us what is wrong. An administrator will review it. The company is not told who reported it.",
+    "reporting": "You are reporting: {kind}",
+    "targets": {
+      "post": "Post",
+      "comment": "Comment",
+      "listing": "Listing",
+      "company": "Company"
+    },
+    "reasonLabel": "Reason",
+    "reasons": {
+      "spam": "Spam or advertising",
+      "scam": "Scam or fraud",
+      "inappropriate": "Inappropriate or offensive",
+      "contact_info": "Shares contact details to avoid the platform",
+      "other": "Something else"
+    },
+    "note": "Details",
+    "noteHint": "What should we look at?",
+    "optional": "Optional",
+    "alsoBlock": "Also block {name}. You will no longer see each other's posts and listings.",
+    "submit": "Send report",
+    "doneTitle": "Thank you. We received your report.",
+    "doneBody": "An administrator will review it.",
+    "doneBlocked": "The company is now blocked. You can undo this in My company, Blocked companies.",
+    "backHome": "Back to feed"
+  },
+  "blocks": {
+    "title": "Blocked companies",
+    "back": "Back to my company",
+    "intro": "You and a blocked company cannot see each other's posts, comments, listings and open requests, and they cannot send you quotes. Deals that already exist and their chats are not affected.",
+    "empty": "You have not blocked any company.",
+    "block": "Block this company",
+    "unblock": "Unblock",
+    "doneBlocked": "Company blocked.",
+    "doneUnblocked": "Company unblocked.",
+    "failed": "Could not block. Please try again.",
+    "unknownCompany": "Unknown company",
+    "link": "Blocked companies",
+    "linkHint": "See and unblock companies you blocked.",
+    "profileNotice": "You blocked this company. Their posts and listings are hidden from you."
   }
 }

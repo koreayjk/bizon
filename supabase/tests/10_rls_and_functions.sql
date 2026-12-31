@@ -864,3 +864,87 @@ begin
   perform t.rows('request without a deal removed, deal request kept', format('select 1 from public.rfqs where buyer_company_id = %L', c1), 1);
   perform t.rows('shell has no members', format('select 1 from public.company_members where company_id = %L', c1), 0);
 end $$;
+
+-- 25. blocking and reporting -------------------------------------------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        C uuid := 'c0000000-0000-0000-0000-00000000000c';
+        ca uuid := t.id('ca'); cb uuid := t.id('cb'); cc uuid := t.id('cc');
+        pa uuid; pb uuid; cm uuid; prod uuid; r_open uuid; rep uuid; rep2 uuid; n int;
+begin
+  update public.profiles set is_admin = (id = A);
+  select id into pa from public.posts where company_id = ca limit 1;
+  insert into public.posts (company_id, kind, body) values (cb, 'news', 'Beta news for blocking test') returning id into pb;
+  insert into public.post_comments (post_id, company_id, body) values (pb, ca, 'Alpha comment on beta post') returning id into cm;
+  select id into prod from public.products where company_id = ca and status = 'published' limit 1;
+  insert into public.rfqs (buyer_company_id, title, quantity) values (cb, 'Beta open request for blocking', 10) returning id into r_open;
+  insert into public.credit_ledger (company_id, delta, reason) values (ca, 50, 'admin_adjust');
+
+  -- before: B sees A's content
+  perform t.as_user(B);
+  perform t.rows('before: B sees A posts', format('select 1 from public.posts where company_id = %L', ca), 1 + (select count(*) from public.posts where company_id = ca)::int - 1);
+  perform t.su();
+
+  perform t.as_user(B);
+  perform t.fails('cannot block yourself', format('insert into public.blocks (blocker_company_id, blocked_company_id) values (%L,%L)', cb, cb), 'blocks_not_self');
+  perform t.fails('cannot block as another company', format('insert into public.blocks (blocker_company_id, blocked_company_id) values (%L,%L)', ca, cc), 'row-level security');
+  insert into public.blocks (blocker_company_id, blocked_company_id) values (cb, ca);
+  perform t.rows('blocker sees A posts hidden', format('select 1 from public.posts where company_id = %L', ca), 0);
+  perform t.rows('blocker sees A comments hidden', format('select 1 from public.post_comments where company_id = %L', ca), 0);
+  perform t.rows('blocker sees A listings hidden', format('select 1 from public.products where company_id = %L', ca), 0);
+  perform t.rows('blocker still sees C posts', format('select 1 from public.posts where company_id = %L', cc), (select count(*) from public.posts where company_id = cc)::int);
+  perform t.su();
+
+  perform t.as_user(A);
+  perform t.rows('blocked side cannot see blocker posts either', format('select 1 from public.posts where company_id = %L', cb), 0);
+  perform t.rows('blocked side cannot see blocker open requests', format('select 1 from public.rfqs where id = %L', r_open), 0);
+  perform t.rows('blocked side cannot see who blocked it', 'select 1 from public.blocks', 0);
+  perform t.fails('blocked side cannot quote the blocker', format('select public.submit_quote(%L, 100, %L)', r_open, 'USD'), 'blocked');
+  perform t.su();
+
+  perform t.as_user(C);
+  perform t.rows('third parties see everyone', format('select 1 from public.posts where id in (%L,%L)', pa, pb), case when pa is null then 1 else 2 end);
+  perform t.su();
+
+  perform t.as_user(B);
+  delete from public.blocks where blocker_company_id = cb and blocked_company_id = ca;
+  perform t.rows('unblock restores A listings', format('select 1 from public.products where company_id = %L and status = %L', ca, 'published'), (select count(*) from public.products where company_id = ca and status = 'published')::int);
+  perform t.su();
+
+  -- reports
+  perform t.as_user(B);
+  perform t.fails('report own content', format('select public.submit_report(%L, %L, %L)', 'post', pb, 'spam'), 'cannot_report_self');
+  perform t.fails('report something that does not exist', format('select public.submit_report(%L, %L, %L)', 'post', gen_random_uuid(), 'spam'), 'target_not_found');
+  perform t.fails('direct insert is closed', format($q$insert into public.reports (reporter_company_id, target_type, target_id, reason) values (%L,'post',%L,'spam')$q$, cb, pb), 'permission denied');
+  rep := public.submit_report('comment', cm, 'scam', 'Looks like a scam');
+  perform t.fails('same report twice', format('select public.submit_report(%L, %L, %L)', 'comment', cm, 'scam'), 'already_reported');
+  rep2 := public.submit_report('company', ca, 'other');
+  perform t.rows('reporter sees own reports', 'select 1 from public.reports', 2);
+  perform t.su();
+
+  perform t.as_user(C);
+  perform t.rows('others cannot see reports', 'select 1 from public.reports', 0);
+  perform t.fails('non-admin cannot resolve', format('select public.resolve_report(%L, %L)', rep, 'remove'), 'not_allowed');
+  perform t.su();
+
+  perform t.rows('admins are notified', format($q$select 1 from public.notifications where type = 'report_submitted' and user_id = %L$q$, A), 2);
+
+  perform t.as_user(A);
+  perform t.rows('admin sees all reports', 'select 1 from public.reports', 2);
+  perform public.resolve_report(rep, 'remove');
+  perform t.rows('removed comment is gone', format('select 1 from public.post_comments where id = %L', cm), 0);
+  perform t.fails('cannot resolve twice', format('select public.resolve_report(%L, %L)', rep, 'dismiss'), 'already_resolved');
+  perform t.fails('a company cannot be removed this way', format('select public.resolve_report(%L, %L)', rep2, 'remove'), 'not_removable');
+  perform public.resolve_report(rep2, 'dismiss');
+  perform t.rows('resolved reports are marked', $q$select 1 from public.reports where status <> 'open'$q$, 2);
+  perform t.su();
+
+  -- listing report: removal archives, it does not delete
+  perform t.as_user(B);
+  perform public.submit_report('listing', prod, 'inappropriate');
+  perform t.su();
+  perform t.as_user(A);
+  perform public.resolve_report((select id from public.reports where target_type = 'listing'), 'remove');
+  perform t.su();
+  perform t.rows('removed listing is archived, not deleted', format($q$select 1 from public.products where id = %L and status = 'archived'$q$, prod), 1);
+end $$;

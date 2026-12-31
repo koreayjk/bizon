@@ -13,6 +13,7 @@ export default async function CompanyPage() {
   const tv = await getTranslations("verification");
   const ta = await getTranslations("admin");
   const tacc = await getTranslations("account.delete");
+  const tblock = await getTranslations("blocks");
   const isAdmin = await getIsAdmin();
   const { supabase, company } = await getAppContext();
 
@@ -62,6 +63,13 @@ export default async function CompanyPage() {
         </Link>
       </Card>
       <Card className="space-y-2">
+        <h2 className="font-semibold text-brand-900">{tblock("link")}</h2>
+        <p className="text-sm text-muted">{tblock("linkHint")}</p>
+        <Link href="/company/blocked" className={buttonClass("secondary")}>
+          {tblock("link")}
+        </Link>
+      </Card>
+      <Card className="space-y-2">
         <h2 className="font-semibold text-brand-900">{tacc("link")}</h2>
         <p className="text-sm text-muted">{tacc("linkHint")}</p>
         <Link href="/account/delete" className={buttonClass("secondary")}>
@@ -74,6 +82,9 @@ export default async function CompanyPage() {
           <p className="text-sm text-muted">{ta("manageHint")}</p>
           <Link href="/admin/verifications" className={buttonClass("secondary")}>
             {ta("manage")}
+          </Link>
+          <Link href="/admin/reports" className={buttonClass("secondary")}>
+            {ta("manageReports")}
           </Link>
         </Card>
       )}

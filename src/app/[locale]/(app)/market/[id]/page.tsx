@@ -13,6 +13,7 @@ import { setListingStatusAction } from "../actions";
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const t = await getTranslations("market");
+  const tReport = await getTranslations("report");
   const locale = await getLocale();
   const { supabase, company } = await getAppContext();
 
@@ -118,7 +119,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           </form>
         </div>
       ) : (
-        <Link href={{ pathname: "/deals/new", query: { product: l.id } }} className={`${buttonClass("primary")} w-full`}>{t("requestQuote")}</Link>
+        <div className="space-y-2">
+          <Link href={{ pathname: "/deals/new", query: { product: l.id } }} className={`${buttonClass("primary")} w-full`}>{t("requestQuote")}</Link>
+          <p className="text-center">
+            <Link href={`/report?type=listing&id=${l.id}`} className="inline-flex min-h-11 items-center px-3 text-sm text-muted underline hover:text-danger">
+              {tReport("link")}
+            </Link>
+          </p>
+        </div>
       )}
     </div>
   );
