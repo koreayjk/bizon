@@ -532,7 +532,9 @@
       "back": "Back to deal",
       "empty": "No messages yet. Say hello.",
       "placeholder": "Write a message",
-      "send": "Send"
+      "send": "Send",
+      "live": "Live",
+      "connecting": "Reconnecting… new messages may take a few seconds"
     },
     "finish": {
       "title": "Finish this deal",

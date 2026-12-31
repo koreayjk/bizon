@@ -4,7 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { loadMessagesAction, sendMessageAction } from "@/app/[locale]/(app)/deals/deal/[id]/chat/actions";
 import { Alert, Button, Textarea } from "@/components/ui";
-import { CHAT_POLL_MS, type ChatMessage } from "@/lib/chat";
+import { CHAT_LIVE_POLL_MS, CHAT_POLL_MS, fromRealtimeRow, type ChatMessage, type RealtimeMessageRow } from "@/lib/chat";
+import { createClient } from "@/lib/supabase/client";
 
 const lastId = (list: ChatMessage[]) => (list.length ? list[list.length - 1].id : 0);
 
@@ -30,6 +31,7 @@ export function ChatThread({
   const [messages, setMessages] = useState(initial);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [live, setLive] = useState(false);
   const [pending, startTransition] = useTransition();
   const bottom = useRef<HTMLDivElement>(null);
   const latest = useRef(lastId(initial));
@@ -49,15 +51,48 @@ export function ChatThread({
     }
   }, [conversationId]);
 
+  // Live updates: new rows arrive over Realtime (RLS limits them to this deal's two companies). Polling stays as a
+  // fallback: every few seconds while the connection is down, rarely while it is up.
   useEffect(() => {
-    const timer = setInterval(poll, CHAT_POLL_MS);
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const schedule = (ms: number) => {
+      if (timer) clearInterval(timer);
+      timer = setInterval(poll, ms);
+    };
+    schedule(CHAT_POLL_MS);
     const onVisible = () => void poll();
     document.addEventListener("visibilitychange", onVisible);
+
+    let cleanup = () => {};
+    try {
+      const supabase = createClient();
+      const channel = supabase
+        .channel(`chat:${conversationId}`)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
+          (payload) => setMessages((list) => merge(list, [fromRealtimeRow(payload.new as RealtimeMessageRow)])),
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            setLive(true);
+            schedule(CHAT_LIVE_POLL_MS);
+            void poll(); // catch up on anything sent while connecting
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            setLive(false);
+            schedule(CHAT_POLL_MS);
+          }
+        });
+      cleanup = () => void supabase.removeChannel(channel);
+    } catch {
+      // not configured: polling alone keeps the chat working
+    }
     return () => {
-      clearInterval(timer);
+      if (timer) clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
+      cleanup();
     };
-  }, [poll]);
+  }, [poll, conversationId]);
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
@@ -82,6 +117,10 @@ export function ChatThread({
 
   return (
     <div className="flex flex-col gap-4">
+      <p className="flex items-center gap-1.5 text-xs text-muted" data-live={live ? "on" : "off"}>
+        <span className={`h-2 w-2 rounded-full ${live ? "bg-emerald-500" : "bg-brand-200"}`} aria-hidden />
+        {live ? t("live") : t("connecting")}
+      </p>
       <div className="space-y-3" aria-live="polite">
         {messages.length === 0 && <p className="rounded-xl border border-line bg-surface p-5 text-center text-muted">{t("empty")}</p>}
         {messages.map((m) => {
