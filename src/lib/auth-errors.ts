@@ -7,6 +7,7 @@ export type AuthErrorKey =
   | "invalid_email"
   | "rate_limited"
   | "not_configured"
+  | "terms_required"
   | "generic";
 
 export function mapAuthError(error: { code?: string; status?: number }): AuthErrorKey {

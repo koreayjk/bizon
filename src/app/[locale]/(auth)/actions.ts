@@ -23,6 +23,8 @@ export async function signUpAction(_prev: AuthState, formData: FormData): Promis
   if (!getSupabaseEnv()) return { error: "not_configured", email };
   const locale = await getLocale();
 
+  if (formData.get("agree") !== "on") return { error: "terms_required", email };
+
   const parsed = credentials.safeParse({ email, password: formData.get("password") });
   if (!parsed.success) {
     const emailBad = parsed.error.issues.some((i) => i.path[0] === "email");

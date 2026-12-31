@@ -21,6 +21,19 @@ export function AuthForm({
 }) {
   const t = useTranslations("auth");
   const tErr = useTranslations("errors");
+  const tl = useTranslations("legal");
+  const legalLinks = {
+    terms: (chunks: React.ReactNode) => (
+      <Link href="/terms" target="_blank" className="underline">
+        {chunks}
+      </Link>
+    ),
+    privacy: (chunks: React.ReactNode) => (
+      <Link href="/privacy" target="_blank" className="underline">
+        {chunks}
+      </Link>
+    ),
+  };
   const [state, action, pending] = useActionState<AuthState, FormData>(
     mode === "login" ? signInAction : signUpAction,
     undefined,
@@ -48,12 +61,13 @@ export function AuthForm({
       {!configured && <Alert tone="info">{t("notConfigured")}</Alert>}
       {errorKey && <Alert>{tErr(errorKey as Parameters<typeof tErr>[0])}</Alert>}
 
-      <form action={signInWithGoogleAction}>
+      <form action={signInWithGoogleAction} className="space-y-2">
         {next && <input type="hidden" name="next" value={next} />}
         <Button type="submit" variant="secondary" className="w-full" disabled={!configured}>
           <GoogleIcon />
           {t("google")}
         </Button>
+        {!isLogin && <p className="text-center text-xs text-muted">{tl.rich("consentGoogle", legalLinks)}</p>}
       </form>
 
       <div className="flex items-center gap-3 text-sm text-muted">
@@ -78,6 +92,12 @@ export function AuthForm({
             maxLength={72}
           />
         </Field>
+        {!isLogin && (
+          <label className="flex min-h-11 items-start gap-3 text-sm">
+            <input type="checkbox" name="agree" required className="mt-0.5 h-5 w-5 shrink-0" />
+            <span className="text-ink">{tl.rich("consent", legalLinks)}</span>
+          </label>
+        )}
         <Button type="submit" className="w-full" disabled={pending || !configured}>
           {isLogin ? t("submitLogin") : t("submitSignup")}
         </Button>

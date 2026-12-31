@@ -239,7 +239,8 @@
     "target_not_found": "That content no longer exists.",
     "already_reported": "You already reported this. An administrator will review it.",
     "too_many_reports": "You sent many reports today. Please try again tomorrow.",
-    "reason_required": "Choose a reason."
+    "reason_required": "Choose a reason.",
+    "terms_required": "You need to agree to the terms and the privacy policy to create an account."
   },
   "nav": {
     "label": "Main navigation",
@@ -806,5 +807,198 @@
     "link": "Blocked companies",
     "linkHint": "See and unblock companies you blocked.",
     "profileNotice": "You blocked this company. Their posts and listings are hidden from you."
+  },
+  "legal": {
+    "back": "Back",
+    "draftBanner": "This is a draft written to launch the service. A lawyer has not reviewed it yet and it may change.",
+    "updated": "Last updated: {date}",
+    "footerTerms": "Terms of Service",
+    "footerPrivacy": "Privacy Policy",
+    "consent": "I agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>.",
+    "consentGoogle": "By continuing with Google you agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>.",
+    "terms": {
+      "title": "Terms of Service",
+      "sections": [
+        {
+          "title": "1. About these terms",
+          "body": [
+            "{brand} is an online service where businesses find each other, post offers and requests, send quotes and talk. {brand} is run by {operator} (\"we\").",
+            "By creating an account or using {brand} you agree to these terms and to the Privacy Policy."
+          ]
+        },
+        {
+          "title": "2. Who can use {brand}",
+          "body": [
+            "{brand} is for businesses and for people acting on behalf of a business. You must be at least 18 and allowed to act for your company.",
+            "- Give accurate information and keep it up to date.",
+            "- One person has one account and one company profile.",
+            "- Keep your password safe. You are responsible for what happens under your account."
+          ]
+        },
+        {
+          "title": "3. What {brand} does and does not do",
+          "body": [
+            "We provide a place to meet and talk. We are not a party to any deal between companies. We do not guarantee any product, service, price, payment, delivery or the honesty of any company.",
+            "Contracts are made directly between the companies involved. Payment and shipping happen outside {brand}.",
+            "A verification badge means we checked the documents the company sent us. It is not a guarantee about the company."
+          ]
+        },
+        {
+          "title": "4. Your content",
+          "body": [
+            "You keep the rights to what you post (profiles, listings, requests, quotes, posts, comments, messages, reviews). You allow us to store it and show it to other users inside {brand} so the service can work.",
+            "You are responsible for your content. It must be accurate and lawful, and you must have the right to post it."
+          ]
+        },
+        {
+          "title": "5. Rules",
+          "body": [
+            "Do not use {brand} to:",
+            "- post anything illegal, misleading, counterfeit, hateful, harassing or sexually explicit;",
+            "- send spam, scams or malicious files, or pretend to be another company;",
+            "- write fake reviews or manipulate ratings;",
+            "- collect other users' data, or copy the service with automated tools;",
+            "- post phone numbers, e-mail addresses or messenger IDs in public text. Contact details are shared with the other company only after a quote is accepted."
+          ]
+        },
+        {
+          "title": "6. Reporting, blocking and moderation",
+          "body": [
+            "Anyone can report a post, comment, listing or company. An administrator reviews reports, and may remove content or suspend accounts that break these rules. You can block a company; you and a blocked company will not see each other's posts, listings and open requests."
+          ]
+        },
+        {
+          "title": "7. Credits and fees",
+          "body": [
+            "Some actions, such as answering a request with a quote, use credits. Credits have no cash value and cannot be exchanged for money, except where the law requires otherwise.",
+            "We may change how many credits an action costs. If we start charging money for anything, we will update these terms first and tell you in the app."
+          ]
+        },
+        {
+          "title": "8. Contact details and deals",
+          "body": [
+            "When you accept a quote, the contact details of both companies are shown to each other so you can finish the deal. Do not misuse them."
+          ]
+        },
+        {
+          "title": "9. Ending your account",
+          "body": [
+            "You can delete your account at any time in the app (My company, Delete account). You cannot delete it while your company has an active deal.",
+            "We may suspend or remove an account that breaks these terms or puts others at risk. The Privacy Policy explains what happens to your data."
+          ]
+        },
+        {
+          "title": "10. Disclaimers and liability",
+          "body": [
+            "{brand} is provided \"as is\". To the extent the law allows, we are not responsible for losses that come from deals between companies, from content posted by users, or for indirect losses such as lost profit.",
+            "Nothing in these terms limits liability that cannot be limited by law."
+          ]
+        },
+        {
+          "title": "11. Changes",
+          "body": [
+            "We may update these terms. We will tell you in the app before important changes start. If you keep using {brand} after a change, you accept the new terms."
+          ]
+        },
+        {
+          "title": "12. Law and contact",
+          "body": [
+            "These terms are governed by {law}.",
+            "Questions: {email}"
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "sections": [
+        {
+          "title": "1. Who we are",
+          "body": [
+            "{operator} runs {brand} and is responsible for your personal data. Contact: {email}."
+          ]
+        },
+        {
+          "title": "2. What we collect",
+          "body": [
+            "- Account: your e-mail address and a password (stored only in scrambled form by our sign-in provider). If you use Google sign-in, we receive your Google e-mail address and name. Your language setting.",
+            "- Company: name, country, description, website, logo, categories, tags, size and verification level.",
+            "- Contact details (phone, e-mail, messenger, address): private. They are shown to the other company only after you accept or send an accepted quote.",
+            "- Content: posts, comments, listings, requests, quotes, chat messages, reviews, reports and blocks.",
+            "- Verification documents: files you upload to apply for a verification badge. They are private; only you and the administrators who review them can open them.",
+            "- Notifications: your settings and, if you turn on browser push, the push address your browser gives us.",
+            "- Technical data: a sign-in session cookie, and server logs (such as IP address and device) kept by our hosting providers for security."
+          ]
+        },
+        {
+          "title": "3. Why we use it",
+          "body": [
+            "To run the service: show your profile and listings, send and receive quotes, chat, send notifications, keep {brand} safe (reports, blocking, fraud prevention) and meet legal duties.",
+            "We do not sell your data and we do not show advertising."
+          ]
+        },
+        {
+          "title": "4. Who sees it",
+          "body": [
+            "- Other users see your company profile and the content you post. Chat messages are seen only by the two companies in the chat.",
+            "- Administrators see reports, verification applications and content when needed to run the service.",
+            "- Service providers process data for us: database, sign-in and file storage (Supabase), app hosting (Vercel), e-mail sending (Resend, if turned on), Google (if you use Google sign-in) and your browser's push service.",
+            "- We may share data when the law requires it."
+          ]
+        },
+        {
+          "title": "5. Where it is stored",
+          "body": [
+            "Our providers may store and process data in other countries. We choose providers that protect data with suitable safeguards. Storage regions: [to be confirmed before launch]."
+          ]
+        },
+        {
+          "title": "6. Cookies",
+          "body": [
+            "We use only the cookies needed to keep you signed in. We do not use advertising or analytics cookies."
+          ]
+        },
+        {
+          "title": "7. How long we keep it",
+          "body": [
+            "We keep your data until you delete your account. When you delete it (My company, Delete account):",
+            "- your sign-in, profile settings, notifications and the chat messages you wrote are deleted;",
+            "- if you were the last person in your company, its listings, posts, open requests, quotes that were not accepted, contact details and files are deleted;",
+            "- if your company has deal history, the deals and reviews stay for the other company. Your company then appears as \"Deleted company\" with no personal data.",
+            "Backups kept by our providers may hold copies for a limited time."
+          ]
+        },
+        {
+          "title": "8. Your rights",
+          "body": [
+            "You can see and correct your company data in the app, and delete your account. You can also ask us to give you a copy of your data, restrict or stop certain uses, or withdraw consent, and you can complain to your data protection authority. Contact: {email}."
+          ]
+        },
+        {
+          "title": "9. Security",
+          "body": [
+            "We limit who can see data, use encrypted connections, and keep verification documents in private storage. No system is perfectly secure. Tell us if you think your account was misused."
+          ]
+        },
+        {
+          "title": "10. Children",
+          "body": [
+            "{brand} is for businesses and is not meant for anyone under 18."
+          ]
+        },
+        {
+          "title": "11. Changes",
+          "body": [
+            "We may update this policy. We will tell you in the app before important changes start."
+          ]
+        },
+        {
+          "title": "12. Contact",
+          "body": [
+            "{operator}. Privacy contact: {email}."
+          ]
+        }
+      ]
+    }
   }
 }
