@@ -799,3 +799,68 @@ begin
   raise notice 'ok   a notification is claimed once  (0 rows the second time)';
   perform t.rows('claimed rows are marked', 'select 1 from public.notifications where dispatched_at is null', 0);
 end $$;
+
+-- 24. account deletion ----------------------------------------------------------------------
+do $$
+declare U1 uuid := '51000000-0000-0000-0000-000000000001'; U2 uuid := '51000000-0000-0000-0000-000000000002';
+        U3 uuid := '51000000-0000-0000-0000-000000000003'; U4 uuid := '51000000-0000-0000-0000-000000000004';
+        U5 uuid := '51000000-0000-0000-0000-000000000005';
+        c1 uuid; c2 uuid; c3 uuid; c4 uuid; cat uuid; r uuid; q uuid; d uuid; ca uuid := t.id('ca');
+begin
+  insert into auth.users (id, email) values (U1,'del1@x.test'),(U2,'del2@x.test'),(U3,'del3@x.test'),(U4,'del4@x.test'),(U5,'del5@x.test');
+  select id into cat from public.categories limit 1;
+  insert into public.companies (name, slug, country_code) values ('Solo Deals Inc','solo-deals','US') returning id into c1;
+  insert into public.companies (name, slug, country_code) values ('Plain Co','plain-co','US') returning id into c2;
+  insert into public.companies (name, slug, country_code) values ('Team Co','team-co','US') returning id into c3;
+  insert into public.companies (name, slug, country_code) values ('Busy Co','busy-co','US') returning id into c4;
+  insert into public.company_members (company_id, user_id) values (c1,U1),(c2,U2),(c3,U3),(c3,U4),(c4,U5);
+  insert into public.company_contacts (company_id, email) values (c1,'solo@x.test'),(c2,'plain@x.test') on conflict (company_id) do update set email = excluded.email;
+  insert into public.products (company_id, title, category_id) values (c1,'Solo product',cat),(c2,'Plain product',cat),(c3,'Team product',cat);
+  insert into public.posts (company_id, kind, body) values (c1,'news','Solo news'),(c2,'news','Plain news');
+
+  -- c1: one completed deal (as buyer, with company A) plus an open request without a deal
+  insert into public.rfqs (buyer_company_id, title, quantity, status) values (c1,'Solo deal request',10,'awarded') returning id into r;
+  insert into public.quotes (rfq_id, seller_company_id, unit_price_minor, currency, status) values (r,ca,100,'USD','accepted') returning id into q;
+  insert into public.deals (rfq_id, quote_id, buyer_company_id, seller_company_id) values (r,q,c1,ca) returning id into d;
+  update public.deals set status = 'completed' where id = d;
+  insert into public.rfqs (buyer_company_id, title, quantity) values (c1,'Solo open request',5);
+
+  -- c4: an active deal
+  insert into public.rfqs (buyer_company_id, title, quantity, status) values (c4,'Busy request',10,'awarded') returning id into r;
+  insert into public.quotes (rfq_id, seller_company_id, unit_price_minor, currency, status) values (r,ca,100,'USD','accepted') returning id into q;
+  insert into public.deals (rfq_id, quote_id, buyer_company_id, seller_company_id) values (r,q,c4,ca);
+
+  perform t.as_anon();
+  perform t.fails('anonymous cannot delete accounts', 'select public.delete_my_account()', 'permission denied');
+  perform t.su();
+
+  perform set_config('request.jwt.claim.sub', U5::text, false); execute 'set role authenticated';
+  perform t.fails('active deal blocks deletion', 'select public.delete_my_account()', 'account_has_active_deals');
+  perform t.su();
+  perform t.rows('blocked account still exists', format('select 1 from auth.users where id = %L', U5), 1);
+
+  -- team member leaves: company and its content stay
+  perform t.as_user(U3); perform public.delete_my_account(); perform t.su();
+  perform t.rows('leaving member is gone', format('select 1 from auth.users where id = %L', U3), 0);
+  perform t.rows('team company stays', format('select 1 from public.companies where id = %L', c3), 1);
+  perform t.rows('team product stays', format('select 1 from public.products where company_id = %L', c3), 1);
+  perform t.rows('other member stays', format('select 1 from public.company_members where company_id = %L', c3), 1);
+
+  -- last member, no deals: everything goes
+  perform t.as_user(U2); perform public.delete_my_account(); perform t.su();
+  perform t.rows('plain company deleted', format('select 1 from public.companies where id = %L', c2), 0);
+  perform t.rows('plain products deleted', format('select 1 from public.products where company_id = %L', c2), 0);
+  perform t.rows('plain posts deleted', format($q$select 1 from public.posts where body = 'Plain news'$q$), 0);
+  perform t.rows('plain contacts deleted', format('select 1 from public.company_contacts where company_id = %L', c2), 0);
+  perform t.rows('plain profile deleted', format('select 1 from public.profiles where id = %L', U2), 0);
+
+  -- last member with deal history: blank shell stays for the other side
+  perform t.as_user(U1); perform public.delete_my_account(); perform t.su();
+  perform t.rows('user deleted', format('select 1 from auth.users where id = %L', U1), 0);
+  perform t.rows('company kept as a blank shell', format($q$select 1 from public.companies where id = %L and name like 'Deleted company%%' and description is null and logo_path is null$q$, c1), 1);
+  perform t.rows('shell has no contacts', format('select 1 from public.company_contacts where company_id = %L', c1), 0);
+  perform t.rows('shell has no products or posts', format('select 1 from public.products where company_id = %L union all select 1 from public.posts where company_id = %L', c1, c1), 0);
+  perform t.rows('the completed deal is kept', format('select 1 from public.deals where buyer_company_id = %L', c1), 1);
+  perform t.rows('request without a deal removed, deal request kept', format('select 1 from public.rfqs where buyer_company_id = %L', c1), 1);
+  perform t.rows('shell has no members', format('select 1 from public.company_members where company_id = %L', c1), 0);
+end $$;

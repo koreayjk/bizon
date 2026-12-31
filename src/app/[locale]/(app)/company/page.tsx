@@ -12,6 +12,7 @@ export default async function CompanyPage() {
   const tp = await getTranslations("profile");
   const tv = await getTranslations("verification");
   const ta = await getTranslations("admin");
+  const tacc = await getTranslations("account.delete");
   const isAdmin = await getIsAdmin();
   const { supabase, company } = await getAppContext();
 
@@ -58,6 +59,13 @@ export default async function CompanyPage() {
         <p className="text-sm text-muted">{tv(`levelInfo.${company.verification_level}`)}</p>
         <Link href="/company/verification" className={buttonClass("secondary")}>
           {company.verification_level === "advanced_verified" ? tv("manage") : tv("apply")}
+        </Link>
+      </Card>
+      <Card className="space-y-2">
+        <h2 className="font-semibold text-brand-900">{tacc("link")}</h2>
+        <p className="text-sm text-muted">{tacc("linkHint")}</p>
+        <Link href="/account/delete" className={buttonClass("secondary")}>
+          {tacc("link")}
         </Link>
       </Card>
       {isAdmin && (

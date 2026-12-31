@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Alert } from "@/components/ui";
+import { Link } from "@/i18n/navigation";
 import { OnboardingWizard, type CategoryGroup } from "@/components/onboarding-wizard";
 import { settingDefaults } from "@config/defaults";
 import { countryOptions } from "@/lib/countries";
@@ -10,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 export default async function OnboardingPage() {
   const locale = await getLocale();
   const t = await getTranslations("onboarding");
+  const tacc = await getTranslations("account.delete");
 
   if (!getSupabaseEnv()) {
     const ta = await getTranslations("auth");
@@ -57,6 +59,11 @@ export default async function OnboardingPage() {
         maxCategories={num("profile.max_categories")}
         signupBonus={num("credits.signup_bonus")}
       />
+      <p className="mt-6 text-center text-sm">
+        <Link href="/account/delete" className="inline-flex min-h-11 items-center text-muted underline">
+          {tacc("link")}
+        </Link>
+      </p>
     </div>
   );
 }

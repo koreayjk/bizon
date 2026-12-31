@@ -36,7 +36,8 @@
       }
     },
     "trustTitle": "Built on trust",
-    "trustBody": "Verified business badges, activity ratings and reviews appear on every company, so you know who you are dealing with."
+    "trustBody": "Verified business badges, activity ratings and reviews appear on every company, so you know who you are dealing with.",
+    "accountDeleted": "Your account has been deleted."
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -231,7 +232,9 @@
     "rfq_required": "Choose one of your open requests.",
     "buy_post_exists": "This request already has a post.",
     "product_required": "Choose one of your published listings.",
-    "link_not_available": "The request or listing you chose is not available any more. Choose another."
+    "link_not_available": "The request or listing you chose is not available any more. Choose another.",
+    "account_has_active_deals": "You still have an active deal. Complete or cancel it before deleting your account.",
+    "confirm_required": "Please tick the box to confirm."
   },
   "nav": {
     "label": "Main navigation",
@@ -712,5 +715,23 @@
     },
     "manage": "Review verifications",
     "manageHint": "You are an administrator."
+  },
+  "account": {
+    "delete": {
+      "title": "Delete account",
+      "intro": "This permanently deletes your account. It cannot be undone.",
+      "removedTitle": "What is deleted",
+      "removed1": "Your sign-in, profile settings and notifications.",
+      "removed2": "If you are the last person in your company: its listings, posts, open requests, quotes that did not win, contact details and files.",
+      "removed3": "The chat messages you wrote.",
+      "keptTitle": "What stays",
+      "kept1": "If your company has deals, the other company keeps its side of them: the deals, reviews and chat. Your company then appears as \"Deleted company\" with nothing personal left.",
+      "kept2": "If other people belong to your company, the company stays and only you leave.",
+      "activeDeals": "You cannot delete your account while your company has an active deal. Complete or cancel it first.",
+      "confirm": "I understand that my account will be deleted and this cannot be undone.",
+      "submit": "Delete my account permanently",
+      "link": "Delete account",
+      "linkHint": "Permanently delete your account and data."
+    }
   }
 }

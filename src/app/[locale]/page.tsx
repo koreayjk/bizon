@@ -1,11 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { buttonClass, Card } from "@/components/ui";
+import { Alert, buttonClass, Card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function LandingPage() {
+export default async function LandingPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const t = await getTranslations("landing");
+  const { deleted } = await searchParams;
 
   let signedIn = false;
   if (getSupabaseEnv()) {
@@ -17,6 +18,7 @@ export default async function LandingPage() {
 
   return (
     <div className="space-y-14">
+      {deleted === "1" && !signedIn && <Alert tone="info">{t("accountDeleted")}</Alert>}
       <section className="space-y-5 py-6 sm:py-12">
         <p className="text-sm font-medium uppercase tracking-wide text-muted">{t("eyebrow")}</p>
         <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-brand-900 sm:text-5xl">{t("title")}</h1>
