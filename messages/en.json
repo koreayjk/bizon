@@ -225,7 +225,9 @@
     "invalid_level": "This level is not available.",
     "already_verified": "Your company already has this level.",
     "business_required": "Get Business Verified first.",
-    "already_pending": "You already have an application under review."
+    "already_pending": "You already have an application under review.",
+    "note_required": "Write a note so the applicant knows why.",
+    "verification_not_pending": "This application was already reviewed."
   },
   "nav": {
     "label": "Main navigation",
@@ -532,7 +534,8 @@
       "other": "New activity.",
       "deal_completed": "A deal was marked as completed. You can now leave a review.",
       "deal_cancelled": "A deal was cancelled.",
-      "review_received": "You received a review."
+      "review_received": "You received a review.",
+      "verification_submitted": "A new verification application is waiting for review."
     }
   },
   "profile": {
@@ -609,5 +612,33 @@
     },
     "apply": "Get verified",
     "manage": "View verification"
+  },
+  "admin": {
+    "verifications": {
+      "title": "Verification review",
+      "back": "Back to my company",
+      "tabPending": "To review",
+      "tabReviewed": "Reviewed",
+      "emptyPending": "No applications waiting for review.",
+      "emptyReviewed": "Nothing reviewed yet.",
+      "unknownCompany": "Unknown company",
+      "requests": "Requested level",
+      "submitted": "Sent {when}",
+      "applicantNote": "Applicant's note",
+      "documents": "Documents ({n})",
+      "openDocument": "Open document {n} ({type})",
+      "documentMissing": "Document {n} could not be opened.",
+      "linkExpiry": "Links stop working after {min} minutes. Reload the page for new ones.",
+      "note": "Note to the applicant",
+      "noteHint": "Required when rejecting. The applicant sees it.",
+      "optional": "Optional",
+      "approve": "Approve",
+      "approveAria": "Approve {level}",
+      "reject": "Reject",
+      "doneApproved": "Approved. The company level was raised and they were notified.",
+      "doneRejected": "Rejected. The company was notified."
+    },
+    "manage": "Review verifications",
+    "manageHint": "You are an administrator."
   }
 }

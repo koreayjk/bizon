@@ -15,6 +15,7 @@ export const NOTIFICATION_TYPES = [
   "deal_completed",
   "deal_cancelled",
   "review_received",
+  "verification_submitted",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -44,6 +45,8 @@ export function notificationHref(n: Pick<NotificationRow, "type" | "payload">): 
     }
     case "verification_reviewed":
       return "/company/verification";
+    case "verification_submitted":
+      return "/admin/verifications";
     default:
       return null;
   }

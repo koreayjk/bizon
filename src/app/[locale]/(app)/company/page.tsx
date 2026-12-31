@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { CompanyLogo } from "@/components/company-logo";
 import { buttonClass, Card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
+import { getIsAdmin } from "@/lib/admin";
 import { CohortBadge, SizeBadge, VerificationBadge } from "@/components/badges";
 import { getAppContext } from "@/lib/app-context";
 
@@ -10,6 +11,8 @@ export default async function CompanyPage() {
   const t = await getTranslations("home");
   const tp = await getTranslations("profile");
   const tv = await getTranslations("verification");
+  const ta = await getTranslations("admin");
+  const isAdmin = await getIsAdmin();
   const { supabase, company } = await getAppContext();
 
   const { data: logoRow } = await supabase.from("companies").select("logo_path").eq("id", company.id).maybeSingle();
@@ -57,6 +60,15 @@ export default async function CompanyPage() {
           {company.verification_level === "advanced_verified" ? tv("manage") : tv("apply")}
         </Link>
       </Card>
+      {isAdmin && (
+        <Card className="space-y-2">
+          <h2 className="font-semibold text-brand-900">{ta("manage")}</h2>
+          <p className="text-sm text-muted">{ta("manageHint")}</p>
+          <Link href="/admin/verifications" className={buttonClass("secondary")}>
+            {ta("manage")}
+          </Link>
+        </Card>
+      )}
     </div>
   );
 }

@@ -225,7 +225,9 @@
     "invalid_level": "신청할 수 없는 단계입니다.",
     "already_verified": "이미 이 단계 이상입니다.",
     "business_required": "먼저 Business Verified를 받아야 합니다.",
-    "already_pending": "이미 심사 중인 신청이 있습니다."
+    "already_pending": "이미 심사 중인 신청이 있습니다.",
+    "note_required": "신청자가 이유를 알 수 있도록 메모를 적어 주세요.",
+    "verification_not_pending": "이미 심사가 끝난 신청입니다."
   },
   "nav": {
     "label": "주요 메뉴",
@@ -532,7 +534,8 @@
       "other": "새 소식이 있습니다.",
       "deal_completed": "거래가 완료 처리되었습니다. 후기를 남길 수 있어요.",
       "deal_cancelled": "거래가 취소되었습니다.",
-      "review_received": "새 후기가 도착했습니다."
+      "review_received": "새 후기가 도착했습니다.",
+      "verification_submitted": "새 인증 신청이 심사를 기다리고 있습니다."
     }
   },
   "profile": {
@@ -609,5 +612,33 @@
     },
     "apply": "인증 받기",
     "manage": "인증 내역 보기"
+  },
+  "admin": {
+    "verifications": {
+      "title": "인증 심사",
+      "back": "내 업체로",
+      "tabPending": "심사 대기",
+      "tabReviewed": "심사 완료",
+      "emptyPending": "심사를 기다리는 신청이 없습니다.",
+      "emptyReviewed": "아직 심사한 내역이 없습니다.",
+      "unknownCompany": "알 수 없는 업체",
+      "requests": "신청 단계",
+      "submitted": "{when} 신청",
+      "applicantNote": "신청자 메모",
+      "documents": "서류 ({n})",
+      "openDocument": "서류 {n} 열기 ({type})",
+      "documentMissing": "서류 {n}을(를) 열 수 없습니다.",
+      "linkExpiry": "링크는 {min}분 뒤에 만료됩니다. 새로고침하면 새 링크가 생깁니다.",
+      "note": "신청자에게 남길 말",
+      "noteHint": "반려할 때는 필수이며 신청자에게 보입니다.",
+      "optional": "선택",
+      "approve": "승인",
+      "approveAria": "{level} 승인",
+      "reject": "반려",
+      "doneApproved": "승인했습니다. 업체 단계가 올라가고 알림이 갔습니다.",
+      "doneRejected": "반려했습니다. 업체에 알림이 갔습니다."
+    },
+    "manage": "인증 심사",
+    "manageHint": "관리자 계정입니다."
   }
 }

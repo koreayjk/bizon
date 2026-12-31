@@ -596,3 +596,25 @@ begin
   perform t.rows('history shows both', 'select 1 from public.verifications', 2);
   perform t.su();
 end $$;
+
+-- 18. admins are told about new verification applications --------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        C uuid := 'c0000000-0000-0000-0000-00000000000c'; cc uuid := t.id('cc'); v uuid;
+begin
+  update public.profiles set is_admin = true where id = A;
+  delete from public.notifications;
+  perform t.as_user(C);
+  v := public.submit_verification('business_verified', array[cc::text || '/license.pdf']);
+  perform t.su();
+  perform t.rows('admin gets one notification', $q$select 1 from public.notifications where type = 'verification_submitted' and user_id = 'a0000000-0000-0000-0000-00000000000a'$q$, 1);
+  perform t.rows('non-admins get none', $q$select 1 from public.notifications where type = 'verification_submitted' and user_id <> 'a0000000-0000-0000-0000-00000000000a'$q$, 0);
+  if (select payload->>'verification_id' from public.notifications where type = 'verification_submitted') <> v::text then raise exception 'payload must carry the application id'; end if;
+  perform t.as_user(A);
+  perform t.rows('admin sees the application to review', format('select 1 from public.verifications where id = %L', v), 1);
+  perform t.su();
+  perform t.as_user(B);
+  perform t.rows('non-admin cannot see it', format('select 1 from public.verifications where id = %L', v), 0);
+  perform t.su();
+  update public.profiles set is_admin = false where id = A;
+end $$;

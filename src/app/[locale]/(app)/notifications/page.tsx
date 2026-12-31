@@ -30,6 +30,7 @@ export default async function NotificationsPage() {
       case "deal_completed":
       case "deal_cancelled":
       case "review_received":
+      case "verification_submitted":
         return t(`types.${n.type}`);
       default:
         return t("types.other");

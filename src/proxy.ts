@@ -6,7 +6,7 @@ import { routing } from "@/i18n/routing";
 
 const handleI18n = createIntlMiddleware(routing);
 
-const PROTECTED = ["/home", "/market", "/post", "/deals", "/notifications", "/company", "/onboarding"];
+const PROTECTED = ["/home", "/market", "/post", "/deals", "/notifications", "/company", "/admin", "/onboarding"];
 const AUTH_PAGES = ["/login", "/signup"];
 
 function splitLocale(pathname: string) {
