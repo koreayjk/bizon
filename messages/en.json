@@ -206,7 +206,10 @@
     "too_many_images": "You can add up to 5 photos.",
     "invalid_image": "One of the photos is not valid. Remove it and try again.",
     "upload_failed": "The photo could not be uploaded. Check the file type and size.",
-    "not_found": "This listing was not found."
+    "not_found": "This listing was not found.",
+    "invalid_quantity": "Enter a whole-number quantity.",
+    "quantity_required": "Enter a quantity of 1 or more.",
+    "invalid_date": "Enter a valid date."
   },
   "nav": {
     "label": "Main navigation",
@@ -345,10 +348,67 @@
       "save": "Save",
       "contactHint": "Do not include phone numbers, e-mail addresses or messenger IDs. Contact details are shared when a quote is accepted."
     },
-    "optionalHint": "Optional"
+    "optionalHint": "Optional",
+    "requestQuote": "Request a quote"
   },
   "deals": {
     "title": "Deals",
-    "soon": "Quotes, inquiries and chats will appear here."
+    "tabSent": "My requests",
+    "tabOpen": "Open requests",
+    "newRequest": "Request a quote",
+    "empty": {
+      "sent": "You have not sent any requests yet.",
+      "open": "No open requests right now."
+    },
+    "status": {
+      "open": "Open",
+      "closed": "Closed",
+      "awarded": "Awarded",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "qty": "Quantity: {qty}",
+    "target": "Target {price}",
+    "neededBy": "Needed by {date}",
+    "shipTo": "Ship to",
+    "validUntil": "Valid until {date}",
+    "expiresIn": "Closes {when}",
+    "from": "From",
+    "back": "Back to deals",
+    "detail": {
+      "request": "Request",
+      "details": "Details",
+      "buyer": "Requested by",
+      "about": "Regarding listing",
+      "closeRequest": "Close request",
+      "cancelRequest": "Cancel request",
+      "reopen": "Reopen",
+      "quotesSoon": "Sending and comparing quotes is coming next. Contact details are shared when a quote is accepted."
+    },
+    "form": {
+      "title": "Request a quote",
+      "regarding": "About: {title}",
+      "kind": "Type",
+      "name": "What do you need?",
+      "namePlaceholder": "For example: Green tea 500g, 2,000 packs",
+      "description": "Details",
+      "descriptionPlaceholder": "Specs, packaging, certificates, delivery terms.",
+      "category": "Industry",
+      "quantity": "Quantity",
+      "quantityOptional": "Quantity (optional for services)",
+      "unit": "Unit",
+      "unitPlaceholder": "pcs, kg, hours",
+      "currency": "Currency",
+      "target": "Target unit price",
+      "targetHint": "Optional. Sellers see it.",
+      "neededBy": "Needed by",
+      "country": "Ship to country",
+      "countryPlaceholder": "Choose a country",
+      "city": "City",
+      "valid": "Request stays open for",
+      "days": "{n} days",
+      "send": "Send request",
+      "contactHint": "Do not include phone numbers, e-mail addresses or messenger IDs. Contact details are shared when a quote is accepted."
+    }
   }
 }

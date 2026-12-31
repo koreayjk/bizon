@@ -102,7 +102,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           </form>
         </div>
       ) : (
-        <p className="text-sm text-muted">{t("inquirySoon")}</p>
+        <Link href={{ pathname: "/deals/new", query: { product: l.id } }} className={`${buttonClass("primary")} w-full`}>{t("requestQuote")}</Link>
       )}
     </div>
   );

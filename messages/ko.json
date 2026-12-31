@@ -206,7 +206,10 @@
     "too_many_images": "사진은 최대 5장까지 추가할 수 있습니다.",
     "invalid_image": "사진 중 하나가 올바르지 않습니다. 지우고 다시 시도하세요.",
     "upload_failed": "사진을 올리지 못했습니다. 파일 형식과 크기를 확인하세요.",
-    "not_found": "등록을 찾을 수 없습니다."
+    "not_found": "등록을 찾을 수 없습니다.",
+    "invalid_quantity": "수량은 정수로 입력하세요.",
+    "quantity_required": "수량을 1 이상으로 입력하세요.",
+    "invalid_date": "날짜를 올바르게 입력하세요."
   },
   "nav": {
     "label": "주요 메뉴",
@@ -345,10 +348,67 @@
       "save": "저장",
       "contactHint": "전화번호, 이메일, 메신저 ID는 적지 마세요. 견적이 수락되면 연락처가 공개됩니다."
     },
-    "optionalHint": "선택"
+    "optionalHint": "선택",
+    "requestQuote": "견적 요청"
   },
   "deals": {
     "title": "거래",
-    "soon": "견적, 문의, 대화가 여기에 모입니다."
+    "tabSent": "내 요청",
+    "tabOpen": "열린 요청",
+    "newRequest": "견적 요청하기",
+    "empty": {
+      "sent": "아직 보낸 요청이 없습니다.",
+      "open": "지금 열려 있는 요청이 없습니다."
+    },
+    "status": {
+      "open": "진행 중",
+      "closed": "마감",
+      "awarded": "선정 완료",
+      "cancelled": "취소됨",
+      "expired": "기간 만료"
+    },
+    "qty": "수량: {qty}",
+    "target": "희망 단가 {price}",
+    "neededBy": "필요일 {date}",
+    "shipTo": "배송지",
+    "validUntil": "{date}까지",
+    "expiresIn": "마감 {when}",
+    "from": "요청 업체",
+    "back": "거래로",
+    "detail": {
+      "request": "요청",
+      "details": "상세 내용",
+      "buyer": "요청 업체",
+      "about": "관련 등록",
+      "closeRequest": "요청 마감",
+      "cancelRequest": "요청 취소",
+      "reopen": "다시 열기",
+      "quotesSoon": "견적 보내기와 비교는 곧 만듭니다. 연락처는 견적이 수락되면 공개됩니다."
+    },
+    "form": {
+      "title": "견적 요청",
+      "regarding": "관련 등록: {title}",
+      "kind": "종류",
+      "name": "무엇이 필요하세요?",
+      "namePlaceholder": "예: 녹차 500g, 2,000팩",
+      "description": "상세 내용",
+      "descriptionPlaceholder": "규격, 포장, 인증, 납품 조건 등을 적어 주세요.",
+      "category": "업종",
+      "quantity": "수량",
+      "quantityOptional": "수량 (서비스는 선택)",
+      "unit": "단위",
+      "unitPlaceholder": "개, kg, 시간",
+      "currency": "통화",
+      "target": "희망 단가",
+      "targetHint": "선택 사항입니다. 판매자에게 보입니다.",
+      "neededBy": "필요일",
+      "country": "배송 국가",
+      "countryPlaceholder": "국가를 선택하세요",
+      "city": "도시",
+      "valid": "요청 유지 기간",
+      "days": "{n}일",
+      "send": "요청 보내기",
+      "contactHint": "전화번호, 이메일, 메신저 ID는 적지 마세요. 견적이 수락되면 연락처가 공개됩니다."
+    }
   }
 }
