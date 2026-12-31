@@ -252,3 +252,11 @@ create policy post_comments_member_delete on public.post_comments
 revoke all on public.post_comments from anon, authenticated;
 grant select, delete on public.post_comments to authenticated;
 grant insert (post_id, company_id, parent_id, body) on public.post_comments to authenticated;
+
+-- Supabase grants EXECUTE on new functions to anon by default; helpers are for signed-in use only.
+revoke all on function public.post_company_id(uuid) from public, anon;
+revoke all on function public.contains_contact_info(text) from public, anon;
+revoke all on function public.reject_contact_info() from public, anon, authenticated;
+revoke all on function public.check_comment_parent() from public, anon, authenticated;
+grant execute on function public.post_company_id(uuid) to authenticated;
+grant execute on function public.contains_contact_info(text) to authenticated;
