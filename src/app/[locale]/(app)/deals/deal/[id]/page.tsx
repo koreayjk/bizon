@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { SizeBadge, VerificationBadge } from "@/components/badges";
+import { DealActions } from "@/components/deal-actions";
+import { ReviewForm } from "@/components/review-form";
 import { buttonClass, Card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getAppContext } from "@/lib/app-context";
@@ -27,6 +29,15 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
   if (!data) notFound(); // RLS: only the two companies of the deal
   const d = data as unknown as Deal;
   const other = d.buyer_company_id === company.id ? d.seller : d.buyer;
+  const mineBuyer = d.buyer_company_id === company.id;
+
+  const { data: reviewRows } = await supabase
+    .from("reviews")
+    .select("reviewer_company_id, rating, comment")
+    .eq("deal_id", d.id);
+  const reviews = (reviewRows ?? []) as { reviewer_company_id: string; rating: number; comment: string | null }[];
+  const myReview = reviews.find((r) => r.reviewer_company_id === company.id);
+  const theirReview = reviews.find((r) => r.reviewer_company_id !== company.id);
   const country = (c: string) => new Intl.DisplayNames([locale], { type: "region" }).of(c) ?? c;
 
   // Readable only because a deal exists (company_contacts RLS).
@@ -55,7 +66,11 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       </Link>
 
       <div className="space-y-2">
-        <span className="inline-flex rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-800">{t(`deal.status.${d.status}`)}</span>
+        <span
+          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${d.status === "cancelled" ? "bg-brand-100 text-brand-700" : d.status === "completed" ? "bg-blue-100 text-blue-800" : "bg-green-100 text-green-800"}`}
+        >
+          {t(`deal.status.${d.status}`)}
+        </span>
         <h1 className="text-2xl font-semibold text-brand-900">{d.rfq?.title}</h1>
         <Link href={`/deals/${d.rfq_id}`} className="block text-sm text-brand-600 underline">
           {t("deal.request")}
@@ -109,6 +124,42 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
               </dl>
             )}
           </div>
+        </Card>
+      )}
+
+      {d.status === "active" && (
+        <div className="space-y-2">
+          <DealActions dealId={d.id} canComplete={mineBuyer} />
+          {!mineBuyer && <p className="text-sm text-muted">{t("finish.sellerWaits")}</p>}
+        </div>
+      )}
+
+      {d.status === "completed" && other && (
+        <Card className="space-y-4">
+          <h2 className="font-semibold text-brand-900">{t("review.title")}</h2>
+          {theirReview && (
+            <div className="space-y-1">
+              <p className="text-sm text-muted">{t("review.theirs")}</p>
+              <p>
+                <span aria-label={t("review.stars", { n: theirReview.rating })}>{"★".repeat(theirReview.rating)}</span>
+                <span className="text-brand-300">{"★".repeat(5 - theirReview.rating)}</span>
+              </p>
+              <p className="whitespace-pre-wrap break-words text-sm">{theirReview.comment ?? t("review.noComment")}</p>
+            </div>
+          )}
+          {myReview ? (
+            <div className="space-y-1">
+              <p className="text-sm text-muted">{t("review.yours")}</p>
+              <p>
+                <span aria-label={t("review.stars", { n: myReview.rating })}>{"★".repeat(myReview.rating)}</span>
+                <span className="text-brand-300">{"★".repeat(5 - myReview.rating)}</span>
+              </p>
+              <p className="whitespace-pre-wrap break-words text-sm">{myReview.comment ?? t("review.noComment")}</p>
+              <p className="text-sm text-muted">{t("review.thanks")}</p>
+            </div>
+          ) : (
+            <ReviewForm dealId={d.id} revieweeId={other.id} revieweeName={other.name} />
+          )}
         </Card>
       )}
 

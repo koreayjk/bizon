@@ -492,3 +492,65 @@ begin
   perform t.fails('anon cannot call it', $q$select public.update_company_profile('X Y', 'KR')$q$, 'permission denied');
   perform t.su();
 end $$;
+
+-- 16. completing / cancelling a deal and reviewing --------------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        C uuid := 'c0000000-0000-0000-0000-00000000000c';
+        ca uuid := t.id('ca'); cb uuid := t.id('cb'); cc uuid := t.id('cc');
+        r1 uuid; r2 uuid; q1 uuid; q2 uuid; d1 uuid; d2 uuid;
+begin
+  -- two fresh active deals, B buys from A (set up as superuser)
+  insert into public.rfqs (buyer_company_id, title, quantity, status) values (cb, 'Deal one', 10, 'awarded') returning id into r1;
+  insert into public.rfqs (buyer_company_id, title, quantity, status) values (cb, 'Deal two', 10, 'awarded') returning id into r2;
+  insert into public.quotes (rfq_id, seller_company_id, unit_price_minor, currency, status) values (r1, ca, 100, 'USD', 'accepted') returning id into q1;
+  insert into public.quotes (rfq_id, seller_company_id, unit_price_minor, currency, status) values (r2, ca, 100, 'USD', 'accepted') returning id into q2;
+  insert into public.deals (rfq_id, quote_id, buyer_company_id, seller_company_id) values (r1, q1, cb, ca) returning id into d1;
+  insert into public.deals (rfq_id, quote_id, buyer_company_id, seller_company_id) values (r2, q2, cb, ca) returning id into d2;
+  delete from public.notifications;
+
+  perform t.as_user(A);
+  perform t.fails('seller cannot complete', format('select public.complete_deal(%L)', d1), 'not_allowed');
+  perform t.fails('outsider-free: unknown deal', format('select public.complete_deal(%L)', gen_random_uuid()), 'deal_not_found');
+  perform t.fails('direct status update is blocked', format($q$update public.deals set status = 'completed' where id = %L$q$, d1), 'permission denied|row-level security|0 rows|not_allowed');
+  perform t.su();
+  perform t.as_user(C);
+  perform t.fails('outsider cannot complete', format('select public.complete_deal(%L)', d1), 'deal_not_found|not_allowed');
+  perform t.fails('outsider cannot cancel', format('select public.cancel_deal(%L)', d1), 'deal_not_found|not_allowed');
+  perform t.su();
+
+  -- no review while active
+  perform t.as_user(A);
+  perform t.fails('no review while deal is active', format('insert into public.reviews (deal_id, reviewer_company_id, reviewee_company_id, rating) values (%L,%L,%L,5)', d1, ca, cb), 'row-level security');
+  perform t.su();
+
+  perform t.as_user(B);
+  perform public.complete_deal(d1);
+  perform t.fails('complete twice', format('select public.complete_deal(%L)', d1), 'deal_not_active');
+  perform t.fails('cancel after completion', format('select public.cancel_deal(%L)', d1), 'deal_not_active');
+  perform t.su();
+  if (select status::text from public.deals where id = d1) <> 'completed' or (select completed_at from public.deals where id = d1) is null then raise exception 'deal not completed'; end if;
+  perform t.rows('seller notified of completion', $q$select 1 from public.notifications where type = 'deal_completed' and user_id = 'a0000000-0000-0000-0000-00000000000a'$q$, 1);
+
+  -- both sides may now review; the seller reviews the buyer, with contact info blocked
+  perform t.as_user(A);
+  perform t.fails('review with phone number', format($q$insert into public.reviews (deal_id, reviewer_company_id, reviewee_company_id, rating, comment) values (%L,%L,%L,5,'call 010-1234-5678')$q$, d1, ca, cb), 'contact_info_not_allowed');
+  insert into public.reviews (deal_id, reviewer_company_id, reviewee_company_id, rating, comment) values (d1, ca, cb, 4, 'Paid on time');
+  perform t.fails('second review for same deal', format('insert into public.reviews (deal_id, reviewer_company_id, reviewee_company_id, rating) values (%L,%L,%L,5)', d1, ca, cb), 'duplicate key');
+  perform t.su();
+  perform t.rows('buyer notified of review', $q$select 1 from public.notifications where type = 'review_received' and user_id = 'b0000000-0000-0000-0000-00000000000b'$q$, 1);
+
+  -- cancelling: either side, only while active
+  perform t.as_user(A);
+  perform public.cancel_deal(d2);
+  perform t.su();
+  if (select status::text from public.deals where id = d2) <> 'cancelled' then raise exception 'deal not cancelled'; end if;
+  perform t.rows('buyer notified of cancellation', $q$select 1 from public.notifications where type = 'deal_cancelled' and user_id = 'b0000000-0000-0000-0000-00000000000b'$q$, 1);
+  perform t.as_user(B);
+  perform t.fails('complete a cancelled deal', format('select public.complete_deal(%L)', d2), 'deal_not_active');
+  perform t.fails('no review on a cancelled deal', format('insert into public.reviews (deal_id, reviewer_company_id, reviewee_company_id, rating) values (%L,%L,%L,3)', d2, cb, ca), 'row-level security');
+  perform t.su();
+  perform t.as_anon();
+  perform t.fails('anon cannot complete', format('select public.complete_deal(%L)', d1), 'permission denied');
+  perform t.su();
+end $$;

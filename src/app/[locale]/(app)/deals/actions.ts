@@ -130,3 +130,67 @@ export async function acceptQuoteAction(_prev: QuoteFormState, formData: FormDat
   revalidatePath(`/${locale}/deals`);
   redirect(`/${locale}/deals/deal/${data}`);
 }
+
+const DEAL_ERRORS = ["contact_info_not_allowed", "deal_not_active", "not_allowed", "not_authenticated", "invalid_rating", "already_reviewed"] as const;
+const dealError = (m: string | undefined) => {
+  if (m?.includes("deal_not_found")) return "not_found";
+  if (m?.includes("duplicate key") || m?.includes("reviews_one_per_side")) return "already_reviewed";
+  if (m?.includes("row-level security")) return "not_allowed"; // review before completion or by an outsider
+  return (DEAL_ERRORS as readonly string[]).find((k) => m?.includes(k)) ?? "generic";
+};
+
+export type DealActionState = { error?: string } | undefined;
+
+async function changeDeal(formData: FormData, fn: "complete_deal" | "cancel_deal"): Promise<DealActionState> {
+  const { supabase, locale } = await getAppContext();
+  const id = z.string().uuid().safeParse(formData.get("dealId"));
+  if (!id.success) return { error: "not_found" };
+  const { error } = await supabase.rpc(fn, { p_deal_id: id.data });
+  if (error) return { error: dealError(error.message) };
+  revalidatePath(`/${locale}/deals`, "layout");
+  redirect(`/${locale}/deals/deal/${id.data}`);
+}
+
+export async function completeDealAction(_prev: DealActionState, formData: FormData) {
+  return changeDeal(formData, "complete_deal");
+}
+
+export async function cancelDealAction(_prev: DealActionState, formData: FormData) {
+  return changeDeal(formData, "cancel_deal");
+}
+
+export type ReviewState = { error?: string; rating?: string; comment?: string } | undefined;
+
+const reviewSchema = z.object({
+  dealId: z.string().uuid(),
+  revieweeId: z.string().uuid(),
+  rating: z.coerce.number().int().min(1).max(5),
+  comment: z
+    .string()
+    .trim()
+    .max(2000)
+    .transform((v) => (v === "" ? null : v)),
+});
+
+export async function submitReviewAction(_prev: ReviewState, formData: FormData): Promise<ReviewState> {
+  const { supabase, company, locale } = await getAppContext();
+  const rating = String(formData.get("rating") ?? "");
+  const comment = String(formData.get("comment") ?? "");
+  const parsed = reviewSchema.safeParse({ dealId: formData.get("dealId"), revieweeId: formData.get("revieweeId"), rating, comment });
+  if (!parsed.success) {
+    const bad = parsed.error.issues[0]?.path[0];
+    return { error: bad === "rating" ? "invalid_rating" : "generic", rating, comment };
+  }
+  const v = parsed.data;
+  const { error } = await supabase.from("reviews").insert({
+    deal_id: v.dealId,
+    reviewer_company_id: company.id,
+    reviewee_company_id: v.revieweeId,
+    rating: v.rating,
+    comment: v.comment,
+  });
+  if (error) return { error: dealError(error.message), rating, comment };
+
+  revalidatePath(`/${locale}`, "layout");
+  redirect(`/${locale}/deals/deal/${v.dealId}`);
+}

@@ -12,6 +12,9 @@ export const NOTIFICATION_TYPES = [
   "quote_rejected",
   "message_received",
   "verification_reviewed",
+  "deal_completed",
+  "deal_cancelled",
+  "review_received",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -28,7 +31,10 @@ export function notificationHref(n: Pick<NotificationRow, "type" | "payload">): 
       const rfq = str(p.rfq_id);
       return rfq ? `/deals/${rfq}` : null;
     }
-    case "quote_accepted": {
+    case "quote_accepted":
+    case "deal_completed":
+    case "deal_cancelled":
+    case "review_received": {
       const deal = str(p.deal_id);
       return deal ? `/deals/deal/${deal}` : null;
     }

@@ -221,7 +221,10 @@
     "invalid_lead_time": "Enter the lead time in days (0 to 730).",
     "company_required": "Create your company profile first.",
     "message_too_long": "The message is too long (4000 characters at most).",
-    "invalid_logo": "The logo is not valid. Upload it again."
+    "invalid_logo": "The logo is not valid. Upload it again.",
+    "deal_not_active": "This deal is no longer in progress.",
+    "invalid_rating": "Choose a rating from 1 to 5.",
+    "already_reviewed": "You have already reviewed this deal."
   },
   "nav": {
     "label": "Main navigation",
@@ -483,6 +486,33 @@
       "empty": "No messages yet. Say hello.",
       "placeholder": "Write a message",
       "send": "Send"
+    },
+    "finish": {
+      "title": "Finish this deal",
+      "complete": "Mark as completed",
+      "cancel": "Cancel deal",
+      "completeConfirm": "Mark this deal as completed? You confirm that you received what was agreed. Both companies can then leave a review. This cannot be undone.",
+      "completeYes": "Yes, completed",
+      "cancelConfirm": "Cancel this deal? The other company is told. This cannot be undone.",
+      "cancelYes": "Yes, cancel deal",
+      "back": "Back",
+      "sellerWaits": "The buyer marks the deal as completed once everything has arrived."
+    },
+    "review": {
+      "title": "Reviews",
+      "write": "Review {name}",
+      "ratingLabel": "How was working with {name}?",
+      "starsOf": "out of 5",
+      "comment": "Comment",
+      "commentHint": "Public on their profile. Do not include phone numbers or e-mail addresses.",
+      "optional": "Optional",
+      "submit": "Submit review",
+      "yours": "Your review",
+      "theirs": "Their review of you",
+      "none": "No reviews for this deal yet.",
+      "stars": "{n} out of 5 stars",
+      "thanks": "Thank you. Your review is on their profile.",
+      "noComment": "No comment."
     }
   },
   "notifications": {
@@ -498,7 +528,10 @@
       "message_received": "You have a new message.",
       "verification_approved": "Your verification was approved.",
       "verification_rejected": "Your verification was not approved.",
-      "other": "New activity."
+      "other": "New activity.",
+      "deal_completed": "A deal was marked as completed. You can now leave a review.",
+      "deal_cancelled": "A deal was cancelled.",
+      "review_received": "You received a review."
     }
   },
   "profile": {
