@@ -483,5 +483,21 @@
       "placeholder": "Write a message",
       "send": "Send"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "empty": "Nothing new yet. Quotes, accepted deals and messages show up here.",
+    "unread": "Unread",
+    "bellUnread": "Notifications, {count} unread",
+    "types": {
+      "quote_received": "You received a new quote on your request.",
+      "quote_accepted": "Your quote was accepted. A deal has started.",
+      "quote_rejected": "Your quote was not selected.",
+      "message_received": "You have a new message.",
+      "verification_approved": "Your verification was approved.",
+      "verification_rejected": "Your verification was not approved.",
+      "other": "New activity."
+    }
   }
 }

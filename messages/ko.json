@@ -483,5 +483,21 @@
       "placeholder": "메시지를 입력하세요",
       "send": "보내기"
     }
+  },
+  "notifications": {
+    "title": "알림",
+    "markAll": "모두 읽음 처리",
+    "empty": "아직 새 소식이 없습니다. 견적, 거래 성사, 메시지가 여기에 표시됩니다.",
+    "unread": "읽지 않음",
+    "bellUnread": "알림, 읽지 않은 {count}건",
+    "types": {
+      "quote_received": "내 요청에 새 견적이 도착했습니다.",
+      "quote_accepted": "내 견적이 수락되어 거래가 시작되었습니다.",
+      "quote_rejected": "내 견적이 선정되지 않았습니다.",
+      "message_received": "새 메시지가 있습니다.",
+      "verification_approved": "인증이 승인되었습니다.",
+      "verification_rejected": "인증이 승인되지 않았습니다.",
+      "other": "새 소식이 있습니다."
+    }
   }
 }

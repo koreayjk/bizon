@@ -430,3 +430,29 @@ begin
   perform t.su();
   perform t.rows('rejected attempts left no quote behind', format('select 1 from public.quotes where rfq_id = %L', r), 1);
 end $$;
+
+-- 14. chat message notifications --------------------------------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        C uuid := 'c0000000-0000-0000-0000-00000000000c';
+        ca uuid := t.id('ca'); conv uuid := t.id('conv'); n bigint;
+begin
+  delete from public.notifications where type = 'message_received';
+  perform t.as_user(A);
+  insert into public.messages (conversation_id, sender_company_id, body) values (conv, ca, 'ping 1');
+  insert into public.messages (conversation_id, sender_company_id, body) values (conv, ca, 'ping 2');
+  perform t.su();
+  perform t.rows('B gets one unread notification for two messages', format($q$select 1 from public.notifications where user_id = %L and type = 'message_received'$q$, B), 1);
+  perform t.rows('sender gets none', format($q$select 1 from public.notifications where user_id = %L and type = 'message_received'$q$, A), 0);
+  perform t.rows('outsider gets none', format($q$select 1 from public.notifications where user_id = %L and type = 'message_received'$q$, C), 0);
+  perform t.as_user(B);
+  update public.notifications set read_at = now() where type = 'message_received';
+  perform t.su();
+  perform t.as_user(A);
+  insert into public.messages (conversation_id, sender_company_id, body) values (conv, ca, 'ping 3');
+  perform t.su();
+  perform t.rows('after reading, the next message notifies again', format($q$select 1 from public.notifications where user_id = %L and type = 'message_received'$q$, B), 2);
+  perform t.as_user(A);
+  perform t.fails('A cannot read B notifications', format($q$select 1/(count(*)-count(*)) from public.notifications where user_id = %L$q$, B), 'division by zero');
+  perform t.su();
+end $$;

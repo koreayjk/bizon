@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { brand } from "@config/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { NotificationBell } from "@/components/notification-bell";
 import { Button, buttonClass } from "@/components/ui";
 import { signOutAction } from "@/app/[locale]/(auth)/actions";
 import { Link } from "@/i18n/navigation";
@@ -26,11 +27,14 @@ export async function SiteHeader() {
         <nav className="flex items-center gap-2">
           <LanguageSwitcher />
           {signedIn ? (
+            <>
+            <NotificationBell />
             <form action={signOutAction}>
               <Button type="submit" variant="ghost">
                 {t("signOut")}
               </Button>
             </form>
+            </>
           ) : (
             <>
               <Link href="/login" className={buttonClass("ghost")}>
