@@ -1,6 +1,6 @@
 {
   "meta": {
-    "description": "A global wholesale marketplace. Post what you need, get quotes from suppliers, and trade business to business."
+    "description": "A business network and marketplace. Share what you sell and what you need, get quotes, and trade with verified companies."
   },
   "common": {
     "signIn": "Log in",
@@ -14,9 +14,9 @@
     "select": "Select…"
   },
   "landing": {
-    "eyebrow": "B2B wholesale marketplace",
+    "eyebrow": "Business network and marketplace",
     "title": "Source smarter. Sell wider.",
-    "subtitle": "Buyers post what they need, suppliers send quotes, and both sides trade with verified businesses worldwide.",
+    "subtitle": "Companies post what they sell and what they need, send and compare quotes, and trade with verified businesses worldwide.",
     "ctaPrimary": "Create a free account",
     "ctaSecondary": "Log in",
     "ctaHome": "Go to your home",
@@ -24,7 +24,7 @@
     "steps": {
       "one": {
         "title": "Post a request",
-        "body": "Describe the product, quantity, target price and delivery. It is free for buyers."
+        "body": "Describe the product or service, quantity, target price and timing. It is free for the requester."
       },
       "two": {
         "title": "Compare quotes",

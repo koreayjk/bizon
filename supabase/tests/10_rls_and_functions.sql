@@ -314,3 +314,85 @@ begin
   perform t.su();
   perform t.as_anon(); perform t.rows('reviews are public', 'select 1 from public.reviews', 1); perform t.su();
 end $$;
+
+-- 11. concept alignment: services, feed posts, interest, saves, public Q&A --------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        C uuid := 'c0000000-0000-0000-0000-00000000000c';
+        ca uuid := t.id('ca'); cb uuid := t.id('cb'); cc uuid := t.id('cc'); d uuid := t.id('deal');
+        p1 uuid; p2 uuid; cm uuid; other_product uuid;
+begin
+  -- services: a request without quantity
+  perform t.as_user(B);
+  insert into public.rfqs (buyer_company_id, title, kind, quantity) values (cb, 'Need a translator', 'service', null);
+  perform t.su();
+  perform t.rows('service request without quantity', $q$select 1 from public.rfqs where kind = 'service' and quantity is null$q$, 1);
+
+  -- posting
+  perform t.as_user(A);
+  insert into public.posts (company_id, kind, body) values (ca, 'sell', 'Fresh snacks, 10,000 pcs at $12.50 each, ships in 2 weeks') returning id into p1;
+  perform t.fails('deal post needs a deadline', format($q$insert into public.posts (company_id, kind, body) values (%L,'deal','Flash sale')$q$, ca), 'posts_deal_needs_deadline');
+  insert into public.posts (company_id, kind, body, expires_at) values (ca, 'deal', 'Flash sale 20% off', now() + interval '1 day');
+  perform t.fails('email in a post', format($q$insert into public.posts (company_id, kind, body) values (%L,'news','mail me: sales@alpha.com')$q$, ca), 'contact_info_not_allowed');
+  perform t.fails('obfuscated email in a post', format($q$insert into public.posts (company_id, kind, body) values (%L,'news','sales [at] alpha [dot] com')$q$, ca), 'contact_info_not_allowed');
+  perform t.fails('phone number in a post', format($q$insert into public.posts (company_id, kind, body) values (%L,'news','call 010-1234-5678')$q$, ca), 'contact_info_not_allowed');
+  perform t.fails('messenger id in a post', format($q$insert into public.posts (company_id, kind, body) values (%L,'news','add me on kakao: alpha_foods')$q$, ca), 'contact_info_not_allowed');
+  perform t.fails('post for another company', format($q$insert into public.posts (company_id, kind, body) values (%L,'news','hi there')$q$, cb), 'row-level security');
+  perform t.fails('editing a post cannot add contact info', format($q$update public.posts set body = 'reach me at a@b.co' where id = %L$q$, p1), 'contact_info_not_allowed');
+  perform t.fails('kind cannot change', format($q$update public.posts set kind = 'news' where id = %L$q$, p1), 'permission denied');
+  select id into other_product from public.products limit 1;
+  perform t.su();
+  select id into other_product from public.products where company_id <> ca limit 1;
+  perform t.as_user(A);
+  if other_product is not null then
+    perform t.fails('post cannot reference another company product', format($q$insert into public.posts (company_id, kind, body, product_id) values (%L,'sell','x item',%L)$q$, ca, other_product), 'row-level security');
+  end if;
+  perform t.su();
+
+  -- done posts need a deal the company is part of
+  perform t.as_user(B);
+  perform t.fails('done post without deal', format($q$insert into public.posts (company_id, kind, body) values (%L,'done','finished')$q$, cb), 'posts_done_needs_deal');
+  insert into public.posts (company_id, kind, body, deal_id) values (cb, 'done', 'Completed our first order', d) returning id into p2;
+  perform t.su();
+  perform t.as_user(C);
+  perform t.fails('done post with someone else''s deal', format($q$insert into public.posts (company_id, kind, body, deal_id) values (%L,'done','nice',%L)$q$, cc, d), 'row-level security');
+  perform t.su();
+
+  -- visibility: signed-in users read the feed, anonymous visitors do not
+  perform t.as_user(C); perform t.rows('signed-in user reads the feed', 'select 1 from public.posts', 3); perform t.su();
+  perform t.as_anon();
+  perform t.fails('anon cannot read the feed', 'select 1 from public.posts', 'permission denied');
+  perform t.su();
+
+  -- interest
+  perform t.as_user(B);
+  insert into public.post_interests (post_id, company_id) values (p1, cb);
+  perform t.fails('no interest on your own post', format($q$insert into public.post_interests values (%L,%L)$q$, p2, cb), 'row-level security');
+  perform t.fails('no interest as another company', format($q$insert into public.post_interests values (%L,%L)$q$, p1, cc), 'row-level security');
+  perform t.su();
+  perform t.as_user(A); perform t.rows('author sees who is interested', 'select 1 from public.post_interests', 1); perform t.su();
+  perform t.as_user(C); perform t.rows('others do not see interests', 'select 1 from public.post_interests', 0);
+  if public.post_interest_count(p1) <> 1 then raise exception 'interest count'; end if;
+  perform t.su();
+
+  -- saves are private
+  perform t.as_user(B); insert into public.post_saves values (p1, cb); perform t.su();
+  perform t.as_user(A); perform t.rows('saves are private', 'select 1 from public.post_saves', 0); perform t.su();
+
+  -- public Q&A
+  perform t.as_user(B);
+  insert into public.post_comments (post_id, company_id, body) values (p1, cb, 'What is the minimum order?') returning id into cm;
+  perform t.fails('phone number in a comment', format($q$insert into public.post_comments (post_id, company_id, body) values (%L,%L,'call 82 10 1234 5678')$q$, p1, cb), 'contact_info_not_allowed');
+  perform t.su();
+  perform t.as_user(A);
+  insert into public.post_comments (post_id, company_id, parent_id, body) values (p1, ca, cm, 'Minimum is 500 pcs.');
+  perform t.fails('reply to a reply', format($q$insert into public.post_comments (post_id, company_id, parent_id, body) select %L,%L,id,'x y' from public.post_comments where parent_id is not null$q$, p1, ca), 'invalid_comment_parent');
+  perform t.fails('comment as another company', format($q$insert into public.post_comments (post_id, company_id, body) values (%L,%L,'hello')$q$, p1, cb), 'row-level security');
+  perform t.su();
+  perform t.as_user(C); perform t.rows('comments are visible to signed-in users', 'select 1 from public.post_comments', 2); perform t.su();
+
+  -- the author can remove a comment on their post; strangers cannot
+  perform t.as_user(C); delete from public.post_comments; perform t.rows('stranger deletes nothing', 'select 1 from public.post_comments', 2); perform t.su();
+  perform t.as_user(A); delete from public.post_comments where id = cm; perform t.su();
+  perform t.rows('deleting a question removes its replies', 'select 1 from public.post_comments', 0);
+end $$;
