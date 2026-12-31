@@ -396,3 +396,21 @@ begin
   perform t.as_user(A); delete from public.post_comments where id = cm; perform t.su();
   perform t.rows('deleting a question removes its replies', 'select 1 from public.post_comments', 0);
 end $$;
+
+-- 12. contact guard on listings and requests ------------------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        ca uuid := t.id('ca'); cb uuid := t.id('cb');
+begin
+  perform t.as_user(A);
+  insert into public.products (company_id, title, description, status, kind, price_note) values (ca, 'Green tea 500g', 'Bulk order 10,000 pcs at $2.50', 'published', 'product', 'per carton');
+  perform t.fails('phone in product description', format($q$insert into public.products (company_id, title, description) values (%L,'Tea','call 010-1234-5678')$q$, ca), 'contact_info_not_allowed');
+  perform t.fails('email in product title', format($q$insert into public.products (company_id, title) values (%L,'mail a@b.co now')$q$, ca), 'contact_info_not_allowed');
+  perform t.fails('messenger in price note', format($q$insert into public.products (company_id, title, price_note) values (%L,'Tea two','kakao: alpha_foods')$q$, ca), 'contact_info_not_allowed');
+  perform t.fails('editing a product cannot add contact info', format($q$update public.products set description = 'whatsapp: alpha123' where company_id = %L$q$, ca), 'contact_info_not_allowed');
+  perform t.su();
+  perform t.as_user(B);
+  perform t.fails('phone in request description', format($q$insert into public.rfqs (buyer_company_id, title, description, quantity) values (%L,'Need tea','reach me 82 10 1234 5678',5)$q$, cb), 'contact_info_not_allowed');
+  insert into public.rfqs (buyer_company_id, title, description, quantity) values (cb, 'Need tea', 'Delivery to Busan by March', 5);
+  perform t.su();
+end $$;
