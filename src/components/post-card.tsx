@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CommentForm } from "@/components/comment-form";
 import { SizeBadge, VerificationBadge } from "@/components/badges";
 import { Button, Card } from "@/components/ui";
+import { Link } from "@/i18n/navigation";
 import {
   deleteCommentAction,
   deletePostAction,
@@ -95,7 +96,11 @@ export function PostCard({
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1.5">
           <p className="truncate font-semibold text-brand-900">
-            {post.company?.name}
+            {post.company ? (
+              <Link href={`/company/${post.company.id}`} className="hover:underline">
+                {post.company.name}
+              </Link>
+            ) : null}
             {mine && <span className="ml-2 text-xs font-normal text-muted">{t("yourPost")}</span>}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">

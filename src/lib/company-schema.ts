@@ -36,6 +36,16 @@ export const companySchema = z.object({
   postalCode: optionalText(20),
 });
 
+/** Profile edit = onboarding answers plus the logo (a path inside the company's own folder, or none). */
+export const profileSchema = companySchema.extend({
+  logo: z
+    .string()
+    .trim()
+    .max(300)
+    .transform((v) => (v === "" ? null : v))
+    .nullable(),
+});
+
 export type CompanyInput = z.infer<typeof companySchema>;
 
 /** Every error code the onboarding flow may show; each has an `errors.*` translation. */
@@ -51,6 +61,9 @@ const ERROR_KEYS = [
   "invalid_tag",
   "role_required",
   "not_authenticated",
+  "contact_info_not_allowed",
+  "invalid_logo",
+  "company_required",
 ] as const;
 
 /** First validation problem as a translation key. Unknown zod messages fall back to "generic". */

@@ -27,3 +27,11 @@ export const ALL_TAGS: readonly string[] = [
 
 export const SIZE_TIERS = ["scout", "ranger", "captain", "titan"] as const;
 export type SizeTier = (typeof SIZE_TIERS)[number];
+
+/** Translation key under `options.*` for a tag, e.g. "manufacturer" -> "role.manufacturer". */
+export function tagOptionKey(tag: string) {
+  if ((ROLE_TAGS as readonly string[]).includes(tag)) return `role.${tag}`;
+  if ((SHIPPING_TAGS as readonly string[]).includes(tag)) return `shipping.${tag}`;
+  if ((FACILITY_TAGS as readonly string[]).includes(tag)) return `facility.${tag}`;
+  return `terms.${tag}`;
+}

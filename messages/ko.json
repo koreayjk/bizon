@@ -220,7 +220,8 @@
     "invalid_min_qty": "최소 수량을 1 이상으로 입력하세요.",
     "invalid_lead_time": "납기를 일 단위로 입력하세요 (0~730).",
     "company_required": "먼저 업체 프로필을 만드세요.",
-    "message_too_long": "메시지가 너무 깁니다 (최대 4000자)."
+    "message_too_long": "메시지가 너무 깁니다 (최대 4000자).",
+    "invalid_logo": "로고가 올바르지 않습니다. 다시 올려 주세요."
   },
   "nav": {
     "label": "주요 메뉴",
@@ -498,6 +499,34 @@
       "verification_approved": "인증이 승인되었습니다.",
       "verification_rejected": "인증이 승인되지 않았습니다.",
       "other": "새 소식이 있습니다."
+    }
+  },
+  "profile": {
+    "since": "{date}부터 회원",
+    "editProfile": "프로필 수정",
+    "yourProfile": "다른 업체에게 이렇게 보입니다.",
+    "about": "소개",
+    "capabilities": "역량",
+    "industries": "업종",
+    "website": "웹사이트",
+    "contactPrivate": "연락처는 견적이 수락된 뒤에만 공개됩니다.",
+    "listings": "상품·서비스 ({n})",
+    "noListings": "아직 등록한 것이 없습니다.",
+    "reviews": "후기",
+    "noReviews": "아직 후기가 없습니다. 거래가 완료되면 후기가 표시됩니다.",
+    "stars": "5점 중 {n}점",
+    "view": "공개 프로필 보기",
+    "edit": {
+      "title": "업체 프로필 수정",
+      "back": "프로필로",
+      "save": "프로필 저장",
+      "logo": "로고",
+      "logoHint": "PNG, JPG, WebP, 2MB 이하",
+      "logoChoose": "로고 선택",
+      "logoChange": "로고 변경",
+      "logoRemove": "삭제",
+      "uploading": "올리는 중…",
+      "publicHint": "이 글은 공개됩니다. 전화번호나 이메일은 적지 말고 연락처 항목에 입력하세요."
     }
   }
 }

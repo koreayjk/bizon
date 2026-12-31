@@ -1,0 +1,184 @@
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { CohortBadge, SizeBadge, VerificationBadge } from "@/components/badges";
+import { CompanyLogo } from "@/components/company-logo";
+import { ListingCard, type Listing } from "@/components/listing-card";
+import { buttonClass, Card } from "@/components/ui";
+import { Link } from "@/i18n/navigation";
+import { getAppContext } from "@/lib/app-context";
+import { tagOptionKey } from "@/lib/company-options";
+import { LISTING_SELECT } from "@/lib/listing";
+import { currentTime, relativeTime } from "@/lib/time";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type Profile = {
+  id: string;
+  name: string;
+  country_code: string;
+  description: string | null;
+  website: string | null;
+  logo_path: string | null;
+  size_tier: "scout" | "ranger" | "captain" | "titan";
+  verification_level: "unverified" | "business_verified" | "advanced_verified";
+  join_cohort: "founding" | "pioneer" | "regular";
+  created_at: string;
+  categories: { category: { id: string; name_en: string; name_ko: string } | null }[];
+  tags: { tag: string }[];
+};
+
+type Review = {
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  reviewer: { id: string; name: string } | null;
+};
+
+export default async function CompanyProfilePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!UUID.test(id)) notFound();
+  const t = await getTranslations("profile");
+  const tOpt = await getTranslations("options");
+  const { supabase, company, locale } = await getAppContext();
+  const now = currentTime();
+
+  const { data } = await supabase
+    .from("companies")
+    .select(
+      "id, name, country_code, description, website, logo_path, size_tier, verification_level, join_cohort, created_at, " +
+        "categories:company_categories(category:categories(id, name_en, name_ko)), tags:company_tags(tag)",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (!data) notFound();
+  const p = data as unknown as Profile;
+  const mine = p.id === company.id;
+
+  const [{ data: listingRows }, { data: reviewRows }] = await Promise.all([
+    supabase.from("products").select(LISTING_SELECT).eq("company_id", p.id).eq("status", "published").order("created_at", { ascending: false }).limit(20),
+    supabase
+      .from("reviews")
+      .select("rating, comment, created_at, reviewer:companies!reviews_reviewer_company_id_fkey(id, name)")
+      .eq("reviewee_company_id", p.id)
+      .order("created_at", { ascending: false })
+      .limit(200),
+  ]);
+  const listings = (listingRows ?? []) as unknown as Listing[];
+  const reviews = (reviewRows ?? []) as unknown as Review[];
+  const average = reviews.length ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : null;
+
+  const country = new Intl.DisplayNames([locale], { type: "region" }).of(p.country_code) ?? p.country_code;
+  const since = new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date(p.created_at));
+  const safeWebsite = p.website && /^https?:\/\//i.test(p.website) ? p.website : null;
+  const industries = p.categories.map((c) => c.category).filter((c): c is NonNullable<typeof c> => c !== null);
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-5">
+      <div className="flex items-start gap-4">
+        <CompanyLogo path={p.logo_path} name={p.name} className="h-20 w-20" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <h1 className="break-words text-2xl font-semibold text-brand-900">{p.name}</h1>
+          <p className="text-sm text-muted">
+            {country} · {t("since", { date: since })}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            <VerificationBadge level={p.verification_level} />
+            <SizeBadge tier={p.size_tier} />
+            <CohortBadge cohort={p.join_cohort} />
+          </div>
+        </div>
+      </div>
+
+      {mine && (
+        <div className="flex flex-wrap gap-2">
+          <Link href="/company/edit" className={buttonClass("secondary")}>
+            {t("editProfile")}
+          </Link>
+          <p className="self-center text-sm text-muted">{t("yourProfile")}</p>
+        </div>
+      )}
+
+      {p.description && (
+        <Card className="space-y-1.5">
+          <h2 className="font-semibold text-brand-900">{t("about")}</h2>
+          <p className="whitespace-pre-wrap break-words">{p.description}</p>
+        </Card>
+      )}
+
+      <Card className="space-y-4">
+        {p.tags.length > 0 && (
+          <div className="space-y-2">
+            <h2 className="font-semibold text-brand-900">{t("capabilities")}</h2>
+            <ul className="flex flex-wrap gap-2">
+              {p.tags.map(({ tag }) => (
+                <li key={tag} className="rounded-full border border-line bg-surface px-3 py-1 text-sm">
+                  {tOpt(tagOptionKey(tag) as Parameters<typeof tOpt>[0])}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {industries.length > 0 && (
+          <div className="space-y-2">
+            <h2 className="font-semibold text-brand-900">{t("industries")}</h2>
+            <ul className="flex flex-wrap gap-2">
+              {industries.map((c) => (
+                <li key={c.id} className="rounded-full bg-brand-100 px-3 py-1 text-sm text-brand-700">
+                  {locale === "ko" ? c.name_ko : c.name_en}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {safeWebsite && (
+          <p>
+            <span className="text-sm text-muted">{t("website")}: </span>
+            <a href={safeWebsite} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-brand-600 underline">
+              {safeWebsite.replace(/^https?:\/\//i, "")}
+            </a>
+          </p>
+        )}
+        <p className="text-sm text-muted">{t("contactPrivate")}</p>
+      </Card>
+
+      <section className="space-y-3">
+        <h2 className="font-semibold text-brand-900">{t("listings", { n: listings.length })}</h2>
+        {listings.length === 0 ? (
+          <Card className="text-center text-muted">{t("noListings")}</Card>
+        ) : (
+          listings.map((l) => <ListingCard key={l.id} listing={l} hideCompany />)
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-semibold text-brand-900">
+          {t("reviews")}
+          {average !== null && (
+            <span className="ml-2 text-base font-normal text-muted">
+              ★ {average.toFixed(1)} ({reviews.length})
+            </span>
+          )}
+        </h2>
+        {reviews.length === 0 ? (
+          <Card className="text-center text-muted">{t("noReviews")}</Card>
+        ) : (
+          reviews
+            .filter((r) => r.comment)
+            .slice(0, 5)
+            .map((r, i) => (
+              <Card key={i} className="space-y-1 p-4">
+                <p className="text-sm">
+                  <span aria-label={t("stars", { n: r.rating })}>{"★".repeat(r.rating)}</span>
+                  <span className="text-brand-300">{"★".repeat(5 - r.rating)}</span>
+                  <span className="ml-2 text-muted">
+                    {r.reviewer?.name} · {relativeTime(new Date(r.created_at), locale, now)}
+                  </span>
+                </p>
+                <p className="whitespace-pre-wrap break-words">{r.comment}</p>
+              </Card>
+            ))
+        )}
+      </section>
+    </div>
+  );
+}

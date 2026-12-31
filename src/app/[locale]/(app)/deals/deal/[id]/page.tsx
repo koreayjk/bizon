@@ -85,7 +85,9 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       {other && (
         <Card className="space-y-3">
           <h2 className="text-sm font-medium text-muted">{t("deal.counterpart")}</h2>
-          <p className="text-lg font-semibold text-brand-900">{other.name}</p>
+          <p className="text-lg font-semibold text-brand-900">
+            <Link href={`/company/${other.id}`} className="hover:underline">{other.name}</Link>
+          </p>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-sm text-muted">{country(other.country_code)}</span>
             <VerificationBadge level={other.verification_level} />

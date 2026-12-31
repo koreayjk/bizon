@@ -110,7 +110,9 @@ export default async function RfqPage({ params }: { params: Promise<{ id: string
       {r.buyer && (
         <Card className="space-y-2">
           <h2 className="text-sm font-medium text-muted">{t("detail.buyer")}</h2>
-          <p className="text-lg font-semibold text-brand-900">{r.buyer.name}</p>
+          <p className="text-lg font-semibold text-brand-900">
+            <Link href={`/company/${r.buyer.id}`} className="hover:underline">{r.buyer.name}</Link>
+          </p>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-sm text-muted">{country(r.buyer.country_code)}</span>
             <VerificationBadge level={r.buyer.verification_level} />

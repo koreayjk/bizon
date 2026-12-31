@@ -1,13 +1,17 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { Card } from "@/components/ui";
+import { CompanyLogo } from "@/components/company-logo";
+import { buttonClass, Card } from "@/components/ui";
+import { Link } from "@/i18n/navigation";
 import { CohortBadge, SizeBadge, VerificationBadge } from "@/components/badges";
 import { getAppContext } from "@/lib/app-context";
 
 export default async function CompanyPage() {
   const locale = await getLocale();
   const t = await getTranslations("home");
+  const tp = await getTranslations("profile");
   const { supabase, company } = await getAppContext();
 
+  const { data: logoRow } = await supabase.from("companies").select("logo_path").eq("id", company.id).maybeSingle();
   const { data: balance } = await supabase.rpc("credit_balance", { p_company_id: company.id });
   const country = new Intl.DisplayNames([locale], { type: "region" }).of(company.country_code) ?? company.country_code;
   const soon = ["rfq", "browse", "products", "verify"] as const;
@@ -19,12 +23,23 @@ export default async function CompanyPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         <Card className="space-y-3">
           <h2 className="font-semibold text-brand-900">{t("profileTitle")}</h2>
-          <p className="text-lg font-medium">{company.name}</p>
+          <div className="flex items-center gap-3">
+            <CompanyLogo path={(logoRow?.logo_path as string | null) ?? null} name={company.name} className="h-14 w-14" />
+            <p className="text-lg font-medium">{company.name}</p>
+          </div>
           <p className="text-sm text-muted">{country}</p>
           <div className="flex flex-wrap gap-2">
             <VerificationBadge level={company.verification_level} />
             <SizeBadge tier={company.size_tier} />
             <CohortBadge cohort={company.join_cohort} />
+          </div>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Link href={`/company/${company.id}`} className={buttonClass("secondary")}>
+              {tp("view")}
+            </Link>
+            <Link href="/company/edit" className={buttonClass("ghost")}>
+              {tp("editProfile")}
+            </Link>
           </div>
         </Card>
 

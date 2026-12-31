@@ -79,7 +79,9 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       {l.company && (
         <Card className="space-y-2">
           <h2 className="text-sm font-medium text-muted">{t("seller")}</h2>
-          <p className="text-lg font-semibold text-brand-900">{l.company.name}</p>
+          <p className="text-lg font-semibold text-brand-900">
+            <Link href={`/company/${l.company.id}`} className="hover:underline">{l.company.name}</Link>
+          </p>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-sm text-muted">{country}</span>
             <VerificationBadge level={l.company.verification_level} />

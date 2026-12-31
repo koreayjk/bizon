@@ -220,7 +220,8 @@
     "invalid_min_qty": "Enter a minimum quantity of 1 or more.",
     "invalid_lead_time": "Enter the lead time in days (0 to 730).",
     "company_required": "Create your company profile first.",
-    "message_too_long": "The message is too long (4000 characters at most)."
+    "message_too_long": "The message is too long (4000 characters at most).",
+    "invalid_logo": "The logo is not valid. Upload it again."
   },
   "nav": {
     "label": "Main navigation",
@@ -498,6 +499,34 @@
       "verification_approved": "Your verification was approved.",
       "verification_rejected": "Your verification was not approved.",
       "other": "New activity."
+    }
+  },
+  "profile": {
+    "since": "Member since {date}",
+    "editProfile": "Edit profile",
+    "yourProfile": "This is how other companies see you.",
+    "about": "About",
+    "capabilities": "Capabilities",
+    "industries": "Industries",
+    "website": "Website",
+    "contactPrivate": "Contact details are shared only after a quote is accepted.",
+    "listings": "Products and services ({n})",
+    "noListings": "Nothing listed yet.",
+    "reviews": "Reviews",
+    "noReviews": "No reviews yet. Reviews appear after completed deals.",
+    "stars": "{n} out of 5 stars",
+    "view": "View public profile",
+    "edit": {
+      "title": "Edit company profile",
+      "back": "Back to profile",
+      "save": "Save profile",
+      "logo": "Logo",
+      "logoHint": "PNG, JPG or WebP, up to 2 MB.",
+      "logoChoose": "Choose a logo",
+      "logoChange": "Change logo",
+      "logoRemove": "Remove",
+      "uploading": "Uploading…",
+      "publicHint": "This text is public. Do not include phone numbers or e-mail addresses; add them under Contact."
     }
   }
 }

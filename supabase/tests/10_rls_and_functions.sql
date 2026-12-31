@@ -456,3 +456,39 @@ begin
   perform t.fails('A cannot read B notifications', format($q$select 1/(count(*)-count(*)) from public.notifications where user_id = %L$q$, B), 'division by zero');
   perform t.su();
 end $$;
+
+-- 15. company profile update ------------------------------------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; D uuid := 'd0000000-0000-0000-0000-00000000000d';
+        ca uuid := t.id('ca'); cat uuid := t.id('cat'); cat2 uuid; cat3 uuid; vbefore text; cbefore text;
+begin
+  select verification_level::text, join_cohort::text into vbefore, cbefore from public.companies where id = ca;
+  select id into cat2 from public.categories where slug <> 'food-beverage-snacks' and parent_id is not null order by slug limit 1;
+  select id into cat3 from public.categories where parent_id is not null and id not in (cat, cat2) order by slug limit 1;
+  perform t.as_user(A);
+  perform public.update_company_profile('Alpha Foods Ltd', 'jp', 'We make snacks', 'https://alpha.example', ca::text || '/logo.png', 'captain',
+    array[cat, cat2], array['manufacturer','warehouse'], '+82-2-000', 'hello@alpha.test', '9 New Rd', null, 'Busan', null, '48000');
+  perform t.su();
+  if (select name || country_code || size_tier || logo_path from public.companies where id = ca) <> 'Alpha Foods LtdJPcaptain' || ca::text || '/logo.png' then raise exception 'company fields not updated'; end if;
+  perform t.rows('industries replaced', format('select 1 from public.company_categories where company_id = %L', ca), 2);
+  perform t.rows('tags replaced', format($q$select 1 from public.company_tags where company_id = %L and tag in ('manufacturer','warehouse')$q$, ca), 2);
+  perform t.rows('old tag removed', format($q$select 1 from public.company_tags where company_id = %L and tag = 'ship_international'$q$, ca), 0);
+  if (select city || postal_code from public.company_contacts where company_id = ca) <> 'Busan48000' then raise exception 'contacts not updated'; end if;
+  if (select verification_level::text || join_cohort::text from public.companies where id = ca) <> vbefore || cbefore then raise exception 'trust fields must not change'; end if;
+
+  perform t.as_user(A);
+  perform t.fails('logo outside own folder', format($q$select public.update_company_profile('Alpha', 'KR', null, null, 'zzzz/logo.png', 'scout', %L::uuid[], %L::text[])$q$, array[cat]::text, '{manufacturer}'), 'invalid_logo');
+  perform t.fails('no industry', $q$select public.update_company_profile('Alpha', 'KR', null, null, null, 'scout', '{}'::uuid[], '{manufacturer}'::text[])$q$, 'category_required');
+  perform t.fails('no role tag', format($q$select public.update_company_profile('Alpha', 'KR', null, null, null, 'scout', %L::uuid[], '{warehouse}'::text[])$q$, array[cat]::text), 'role_required');
+  perform t.fails('bad website', format($q$select public.update_company_profile('Alpha', 'KR', null, 'javascript:alert(1)', null, 'scout', %L::uuid[], '{manufacturer}'::text[])$q$, array[cat]::text), 'invalid_website');
+  perform t.fails('too many industries', format($q$select public.update_company_profile('Alpha', 'KR', null, null, null, 'scout', %L::uuid[], '{manufacturer}'::text[])$q$, (select array_agg(id) from (select id from public.categories where parent_id is not null limit 6) s)::text), 'too_many_categories');
+  perform t.fails('phone in description', format($q$select public.update_company_profile('Alpha', 'KR', 'call 010-1234-5678', null, null, 'scout', %L::uuid[], '{manufacturer}'::text[])$q$, array[cat]::text), 'contact_info_not_allowed');
+  perform t.fails('email in company name', format($q$select public.update_company_profile('mail a@b.co', 'KR', null, null, null, 'scout', %L::uuid[], '{manufacturer}'::text[])$q$, array[cat]::text), 'contact_info_not_allowed');
+  perform t.su();
+  perform t.as_user(D);
+  perform t.fails('user without company', format($q$select public.update_company_profile('Nobody Inc', 'KR', null, null, null, 'scout', %L::uuid[], '{manufacturer}'::text[])$q$, array[cat]::text), 'company_required');
+  perform t.su();
+  perform t.as_anon();
+  perform t.fails('anon cannot call it', $q$select public.update_company_profile('X Y', 'KR')$q$, 'permission denied');
+  perform t.su();
+end $$;

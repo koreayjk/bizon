@@ -34,7 +34,9 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
         {t("chat.back")}
       </Link>
       <div>
-        <h1 className="text-xl font-semibold text-brand-900">{other?.name}</h1>
+        <h1 className="text-xl font-semibold text-brand-900">
+          {other ? <Link href={`/company/${other.id}`} className="hover:underline">{other.name}</Link> : null}
+        </h1>
         <p className="line-clamp-1 text-sm text-muted">{deal.rfq?.title}</p>
       </div>
       <ChatThread conversationId={conv.id as string} myCompanyId={company.id} initial={initial} />

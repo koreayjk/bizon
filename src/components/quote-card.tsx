@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { SizeBadge, VerificationBadge } from "@/components/badges";
 import { Card } from "@/components/ui";
+import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/money";
 import type { Quote } from "@/lib/quote";
 
@@ -33,7 +34,7 @@ export function QuoteCard({ quote, showSeller, children }: { quote: Quote; showS
       {quote.terms && <p className="whitespace-pre-wrap break-words text-sm">{quote.terms}</p>}
       {showSeller && quote.seller && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-sm font-medium text-brand-900">{quote.seller.name}</span>
+          <Link href={`/company/${quote.seller.id}`} className="text-sm font-medium text-brand-900 hover:underline">{quote.seller.name}</Link>
           <span className="text-xs text-muted">{country}</span>
           <VerificationBadge level={quote.seller.verification_level} />
           <SizeBadge tier={quote.seller.size_tier} />

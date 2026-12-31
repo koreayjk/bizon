@@ -46,7 +46,7 @@ export function PriceLine({ listing }: { listing: Pick<Listing, "price_tiers" | 
   );
 }
 
-export function ListingCard({ listing }: { listing: Listing }) {
+export function ListingCard({ listing, hideCompany = false }: { listing: Listing; hideCompany?: boolean }) {
   const t = useTranslations("market");
   const locale = useLocale();
   const cover = listing.image_paths[0];
@@ -75,7 +75,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
           <p className="line-clamp-2 font-medium text-ink">{listing.title}</p>
           <PriceLine listing={listing} />
           <p className="text-sm text-muted">{t("moq", { qty: listing.min_order_qty.toLocaleString(locale) })}</p>
-          {listing.company && (
+          {listing.company && !hideCompany && (
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="truncate text-sm font-medium text-brand-900">{listing.company.name}</span>
               <span className="text-xs text-muted">{country}</span>
