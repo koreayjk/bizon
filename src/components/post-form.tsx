@@ -12,11 +12,15 @@ export function PostForm({
   deals,
   rfqs,
   initialRfq,
+  products,
+  initialProduct,
 }: {
   kind: PostKind;
   deals: { id: string; label: string }[];
   rfqs: { id: string; label: string }[];
   initialRfq?: string;
+  products: { id: string; label: string }[];
+  initialProduct?: string;
 }) {
   const t = useTranslations("post");
   const tf = useTranslations("feed");
@@ -24,6 +28,7 @@ export function PostForm({
   const [state, action, pending] = useActionState(createPostAction, undefined);
   const noDeals = kind === "done" && deals.length === 0;
   const noRfqs = kind === "buy" && rfqs.length === 0;
+  const noProducts = kind === "sell" && products.length === 0;
 
   return (
     <form action={action} className="space-y-5">
@@ -49,6 +54,30 @@ export function PostForm({
               {deals.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      )}
+
+      {kind === "sell" && (
+        <Field label={t("productLabel")} hint={noProducts ? undefined : t("productHint")} htmlFor="productId">
+          {noProducts ? (
+            <div className="space-y-2">
+              <Alert tone="info">{t("noProducts")}</Alert>
+              <Link href="/market/new" className="inline-flex min-h-11 items-center text-brand-600 underline">
+                {t("newProduct")}
+              </Link>
+            </div>
+          ) : (
+            <Select id="productId" name="productId" defaultValue={initialProduct ?? ""} required>
+              <option value="" disabled>
+                {t("productPlaceholder")}
+              </option>
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
                 </option>
               ))}
             </Select>
@@ -104,7 +133,7 @@ export function PostForm({
         />
       </Field>
 
-      <Button type="submit" disabled={pending || noDeals || noRfqs} className="w-full">
+      <Button type="submit" disabled={pending || noDeals || noRfqs || noProducts} className="w-full">
         {t("submit")}
       </Button>
     </form>

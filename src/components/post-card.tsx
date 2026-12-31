@@ -9,7 +9,9 @@ import {
   toggleInterestAction,
   toggleSaveAction,
 } from "@/app/[locale]/(app)/actions";
-import type { FeedRfq, PostKind } from "@/lib/feed";
+import { PriceLine, KIND_TONE as LISTING_TONE } from "@/components/listing-card";
+import type { FeedProduct, FeedRfq, PostKind } from "@/lib/feed";
+import { productImageUrl } from "@/lib/storage";
 import { formatMoney } from "@/lib/money";
 import { relativeTime } from "@/lib/time";
 
@@ -30,6 +32,7 @@ export type FeedPost = {
   expires_at: string | null;
   company_id: string;
   rfq?: FeedRfq | null;
+  product?: FeedProduct | null;
   company: {
     id: string;
     name: string;
@@ -120,6 +123,8 @@ export function PostCard({
       </header>
 
       <p className="whitespace-pre-wrap break-words">{post.body}</p>
+
+      {post.kind === "sell" && <ProductBlock post={post} mine={mine} locale={locale} />}
 
       {post.kind === "buy" && (
         <RfqBlock post={post} mine={mine} now={now} locale={locale} />
@@ -232,6 +237,46 @@ function RfqBlock({ post, mine, now, locale }: { post: FeedPost; mine: boolean; 
         </Link>
       ) : (
         <p className="text-sm text-muted">{t(`status.${r.status}`)}</p>
+      )}
+    </div>
+  );
+}
+
+/** The product or service a sell post is about, with the one action buyers take: request a quote. */
+function ProductBlock({ post, mine, locale }: { post: FeedPost; mine: boolean; locale: string }) {
+  const t = useTranslations("feed.product");
+  const tm = useTranslations("market");
+  const p = post.product ?? null;
+  if (!p || p.status !== "published") {
+    // Unpublished listings are visible to their owner only; for everyone else the row is hidden.
+    return <p className="rounded-lg border border-line bg-brand-50 p-3 text-sm text-muted">{t("ended")}</p>;
+  }
+  return (
+    <div className="space-y-3 rounded-lg border border-line bg-brand-50 p-3">
+      <div className="flex gap-3">
+        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-line bg-surface">
+          {p.image_paths[0] && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={productImageUrl(p.image_paths[0])} alt="" className="h-full w-full object-cover" loading="lazy" />
+          )}
+        </div>
+        <div className="min-w-0 flex-1 space-y-1">
+          <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${LISTING_TONE[p.kind]}`}>{tm(`kinds.${p.kind}`)}</span>
+          <Link href={`/market/${p.id}`} className="block line-clamp-2 font-medium text-ink hover:underline">
+            {p.title}
+          </Link>
+          <PriceLine listing={p} />
+          <p className="text-sm text-muted">{tm("moq", { qty: p.min_order_qty.toLocaleString(locale) })}</p>
+        </div>
+      </div>
+      {mine ? (
+        <Link href={`/market/${p.id}`} className={buttonClass("secondary")}>
+          {t("viewMine")}
+        </Link>
+      ) : (
+        <Link href={{ pathname: "/deals/new", query: { product: p.id } }} className={buttonClass("primary")}>
+          {t("requestQuote")}
+        </Link>
       )}
     </div>
   );

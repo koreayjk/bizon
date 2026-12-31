@@ -330,7 +330,9 @@ begin
 
   -- posting
   perform t.as_user(A);
-  insert into public.posts (company_id, kind, body) values (ca, 'sell', 'Fresh snacks, 10,000 pcs at $12.50 each, ships in 2 weeks') returning id into p1;
+  insert into public.posts (company_id, kind, body, product_id)
+    values (ca, 'sell', 'Fresh snacks, 10,000 pcs at $12.50 each, ships in 2 weeks',
+            (select id from public.products where company_id = ca and status = 'published' limit 1)) returning id into p1;
   perform t.fails('deal post needs a deadline', format($q$insert into public.posts (company_id, kind, body) values (%L,'deal','Flash sale')$q$, ca), 'posts_deal_needs_deadline');
   insert into public.posts (company_id, kind, body, expires_at) values (ca, 'deal', 'Flash sale 20% off', now() + interval '1 day');
   perform t.fails('email in a post', format($q$insert into public.posts (company_id, kind, body) values (%L,'news','mail me: sales@alpha.com')$q$, ca), 'contact_info_not_allowed');
@@ -345,7 +347,7 @@ begin
   select id into other_product from public.products where company_id <> ca limit 1;
   perform t.as_user(A);
   if other_product is not null then
-    perform t.fails('post cannot reference another company product', format($q$insert into public.posts (company_id, kind, body, product_id) values (%L,'sell','x item',%L)$q$, ca, other_product), 'row-level security');
+    perform t.fails('post cannot reference another company product', format($q$insert into public.posts (company_id, kind, body, product_id) values (%L,'news','x item',%L)$q$, ca, other_product), 'row-level security');
   end if;
   perform t.su();
 
@@ -645,4 +647,37 @@ begin
   perform t.as_user(A);
   perform t.rows('seller sees the open request of a buy post', format('select 1 from public.posts p join public.rfqs r on r.id = p.rfq_id where p.rfq_id = %L', r_open), 1);
   perform t.su();
+end $$;
+
+-- 20. sell posts carry a published product of the author ----------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        ca uuid := t.id('ca'); cb uuid := t.id('cb'); p_live uuid; p_draft uuid; p_other uuid;
+begin
+  select id into p_live from public.products where company_id = ca and status = 'published' limit 1;
+  select id into p_draft from public.products where company_id = ca and status = 'draft' limit 1;
+  insert into public.products (company_id, title, status, price_tiers) values (cb, 'Beta item', 'published', '[]') returning id into p_other;
+
+  perform t.as_user(A);
+  perform t.fails('sell post without a product', format($q$insert into public.posts (company_id, kind, body) values (%L,'sell','Selling snacks')$q$, ca), 'posts_sell_needs_product');
+  perform t.fails('sell post with someone else''s product', format($q$insert into public.posts (company_id, kind, body, product_id) values (%L,'sell','Selling snacks',%L)$q$, ca, p_other), 'row-level security');
+  perform t.fails('sell post with a draft product', format($q$insert into public.posts (company_id, kind, body, product_id) values (%L,'sell','Selling snacks',%L)$q$, ca, p_draft), 'row-level security');
+  insert into public.posts (company_id, kind, body, product_id) values (ca, 'sell', 'Second post about the same product', p_live);
+  insert into public.posts (company_id, kind, body, product_id) values (ca, 'sell', 'Third post, a new price', p_live);
+  perform t.fails('contact info is still blocked', format($q$insert into public.posts (company_id, kind, body, product_id) values (%L,'sell','Call 010-1234-5678',%L)$q$, ca, p_live), 'contact_info_not_allowed');
+  insert into public.posts (company_id, kind, body) values (ca, 'news', 'Other kinds need no product');
+  perform t.su();
+
+  perform t.as_user(B);
+  perform t.rows('a buyer sees the sell posts and their published product', format('select 1 from public.posts p join public.products x on x.id = p.product_id where p.kind = %L and x.id = %L', 'sell', p_live), 3);
+  perform t.su();
+  -- once the product is no longer published, readers outside the company cannot see it any more
+  update public.products set status = 'archived' where id = p_live;
+  perform t.as_user(B);
+  perform t.rows('archived product is hidden from other companies', format('select 1 from public.products where id = %L', p_live), 0);
+  perform t.su();
+  perform t.as_user(A);
+  perform t.rows('the owner still sees it', format('select 1 from public.products where id = %L', p_live), 1);
+  perform t.su();
+  update public.products set status = 'published' where id = p_live;
 end $$;

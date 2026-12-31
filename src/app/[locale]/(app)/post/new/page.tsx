@@ -6,11 +6,11 @@ import { getAppContext } from "@/lib/app-context";
 import { isPostKind, POST_KINDS } from "@/lib/feed";
 import { currentTime } from "@/lib/time";
 
-export default async function NewPostPage({ searchParams }: { searchParams: Promise<{ kind?: string; rfq?: string }> }) {
+export default async function NewPostPage({ searchParams }: { searchParams: Promise<{ kind?: string; rfq?: string; product?: string }> }) {
   const t = await getTranslations("post");
   const tf = await getTranslations("feed");
   const locale = await getLocale();
-  const { kind, rfq: rfqParam } = await searchParams;
+  const { kind, rfq: rfqParam, product: productParam } = await searchParams;
 
   if (!isPostKind(kind)) {
     return (
@@ -67,10 +67,28 @@ export default async function NewPostPage({ searchParams }: { searchParams: Prom
       }));
   }
 
+  // "Sell" posts are written about one of your published products or services.
+  let products: { id: string; label: string }[] = [];
+  if (kind === "sell") {
+    const { supabase, company } = await getAppContext();
+    const { data } = await supabase
+      .from("products")
+      .select("id, title")
+      .eq("company_id", company.id)
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    products = (data ?? []).map((p) => ({ id: p.id as string, label: p.title as string }));
+  }
+
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-2xl font-semibold text-brand-900">{t("title")}</h1>
-      <PostForm kind={kind} deals={deals} rfqs={rfqs} initialRfq={rfqs.some((r) => r.id === rfqParam) ? rfqParam : undefined} />
+      <PostForm kind={kind} deals={deals} rfqs={rfqs}
+        initialRfq={rfqs.some((r) => r.id === rfqParam) ? rfqParam : undefined}
+        products={products}
+        initialProduct={products.some((p) => p.id === productParam) ? productParam : undefined}
+      />
     </div>
   );
 }

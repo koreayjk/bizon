@@ -3,7 +3,7 @@ import { PostCard, type FeedComment, type FeedPost } from "@/components/post-car
 import { buttonClass, Card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getAppContext } from "@/lib/app-context";
-import { FEED_RFQ_SELECT, isPostKind, POST_KINDS, rankPosts } from "@/lib/feed";
+import { FEED_PRODUCT_SELECT, FEED_RFQ_SELECT, isPostKind, POST_KINDS, rankPosts } from "@/lib/feed";
 import { currentTime } from "@/lib/time";
 
 const FEED_SIZE = 60;
@@ -18,7 +18,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   let query = supabase
     .from("posts")
     .select(
-      `id, kind, body, created_at, expires_at, company_id, ${FEED_RFQ_SELECT}, company:companies(id, name, country_code, size_tier, verification_level, company_categories(category_id))`,
+      `id, kind, body, created_at, expires_at, company_id, ${FEED_RFQ_SELECT}, ${FEED_PRODUCT_SELECT}, company:companies(id, name, country_code, size_tier, verification_level, company_categories(category_id))`,
     )
     .order("created_at", { ascending: false })
     .limit(FEED_SIZE);

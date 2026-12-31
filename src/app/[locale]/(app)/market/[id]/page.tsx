@@ -90,6 +90,15 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         </Card>
       )}
 
+      {mine && l.status === "published" && (
+        <Card className="space-y-2">
+          <p className="text-sm text-muted">{t("feedHint")}</p>
+          <Link href={`/post/new?kind=sell&product=${l.id}`} className={buttonClass("secondary")}>
+            {t("postToFeed")}
+          </Link>
+        </Card>
+      )}
+
       {mine ? (
         <div className="flex flex-wrap gap-2">
           <Link href={`/market/${l.id}/edit`} className={buttonClass("secondary")}>

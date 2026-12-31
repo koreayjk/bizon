@@ -229,7 +229,9 @@
     "note_required": "신청자가 이유를 알 수 있도록 메모를 적어 주세요.",
     "verification_not_pending": "이미 심사가 끝난 신청입니다.",
     "rfq_required": "진행 중인 내 견적 요청을 선택해 주세요.",
-    "buy_post_exists": "이 견적 요청은 이미 글이 올라가 있습니다."
+    "buy_post_exists": "이 견적 요청은 이미 글이 올라가 있습니다.",
+    "product_required": "공개 중인 내 상품·서비스를 선택해 주세요.",
+    "link_not_available": "선택한 요청 또는 상품이 더 이상 사용할 수 없습니다. 다른 것을 선택해 주세요."
   },
   "nav": {
     "label": "주요 메뉴",
@@ -288,6 +290,11 @@
         "cancelled": "취소",
         "expired": "기간 만료"
       }
+    },
+    "product": {
+      "viewMine": "내 상품 보기",
+      "requestQuote": "견적 요청하기",
+      "ended": "더 이상 볼 수 없는 상품·서비스입니다."
     }
   },
   "post": {
@@ -318,7 +325,12 @@
     "rfqHint": "판매 업체는 선택한 견적 요청에 견적을 보내는 방식으로 이 글에 답합니다.",
     "rfqPlaceholder": "진행 중인 내 견적 요청 선택",
     "noRfqs": "글을 올릴 수 있는 진행 중인 견적 요청이 없습니다. 먼저 견적 요청을 만들어 주세요. 판매 업체가 견적으로 답합니다.",
-    "newRfq": "견적 요청 만들기"
+    "newRfq": "견적 요청 만들기",
+    "productLabel": "연결할 상품·서비스",
+    "productHint": "구매 업체는 선택한 상품·서비스에 견적을 요청하는 방식으로 이 글에 답합니다.",
+    "productPlaceholder": "공개 중인 내 상품·서비스 선택",
+    "noProducts": "공개 중인 상품·서비스가 없습니다. 먼저 등록해서 공개해 주세요. 구매 업체가 견적 요청으로 답합니다.",
+    "newProduct": "상품·서비스 등록"
   },
   "market": {
     "title": "마켓",
@@ -391,7 +403,9 @@
       "contactHint": "전화번호, 이메일, 메신저 ID는 적지 마세요. 견적이 수락되면 연락처가 공개됩니다."
     },
     "optionalHint": "선택",
-    "requestQuote": "견적 요청"
+    "requestQuote": "견적 요청",
+    "feedHint": "더 많은 구매 업체에게 알리려면 이 상품을 피드에 \"팝니다\" 글로 올려 보세요.",
+    "postToFeed": "피드에 올리기"
   },
   "deals": {
     "title": "거래",

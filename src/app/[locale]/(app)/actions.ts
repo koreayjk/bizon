@@ -15,8 +15,9 @@ function mapError(message: string | undefined) {
   if (message?.includes("contact_info_not_allowed")) return "contact_info_not_allowed";
   if (message?.includes("posts_one_buy_per_rfq")) return "buy_post_exists";
   if (message?.includes("posts_buy_needs_rfq")) return "rfq_required";
-  // a request that is not yours, closed or expired is refused by the insert policy
-  if (message?.includes("row-level security")) return "rfq_not_open";
+  if (message?.includes("posts_sell_needs_product")) return "product_required";
+  // a request or listing that is not yours, closed, expired or unpublished is refused by the insert policy
+  if (message?.includes("row-level security")) return "link_not_available";
   return "generic";
 }
 
@@ -50,9 +51,17 @@ export async function createPostAction(_prev: FormState, formData: FormData): Pr
     rfqId = parsed.data;
   }
 
+  // A sell post always carries one of your published products or services: buyers answer by requesting a quote on it.
+  let productId: string | null = null;
+  if (kind === "sell") {
+    const parsed = uuid.safeParse(formData.get("productId"));
+    if (!parsed.success) return { error: "product_required", body };
+    productId = parsed.data;
+  }
+
   const { error } = await supabase
     .from("posts")
-    .insert({ company_id: company.id, kind, body, expires_at: expiresAt, deal_id: dealId, rfq_id: rfqId });
+    .insert({ company_id: company.id, kind, body, expires_at: expiresAt, deal_id: dealId, rfq_id: rfqId, product_id: productId });
   if (error) return { error: mapError(error.message), body };
 
   revalidatePath(`/${locale}/home`);

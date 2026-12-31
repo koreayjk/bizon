@@ -229,7 +229,9 @@
     "note_required": "Write a note so the applicant knows why.",
     "verification_not_pending": "This application was already reviewed.",
     "rfq_required": "Choose one of your open requests.",
-    "buy_post_exists": "This request already has a post."
+    "buy_post_exists": "This request already has a post.",
+    "product_required": "Choose one of your published listings.",
+    "link_not_available": "The request or listing you chose is not available any more. Choose another."
   },
   "nav": {
     "label": "Main navigation",
@@ -288,6 +290,11 @@
         "cancelled": "Cancelled",
         "expired": "Expired"
       }
+    },
+    "product": {
+      "viewMine": "View my listing",
+      "requestQuote": "Request a quote",
+      "ended": "This listing is no longer available."
     }
   },
   "post": {
@@ -318,7 +325,12 @@
     "rfqHint": "Sellers answer this post by sending a quote on the request you choose.",
     "rfqPlaceholder": "Choose one of your open requests",
     "noRfqs": "You have no open request without a post. Create a request first; sellers answer it with quotes.",
-    "newRfq": "Create a request for quotes"
+    "newRfq": "Create a request for quotes",
+    "productLabel": "Your listing",
+    "productHint": "Buyers answer this post by requesting a quote on the product or service you choose.",
+    "productPlaceholder": "Choose one of your published listings",
+    "noProducts": "You have no published product or service. Publish a listing first; buyers answer it with a request for quotes.",
+    "newProduct": "Add a listing"
   },
   "market": {
     "title": "Market",
@@ -391,7 +403,9 @@
       "contactHint": "Do not include phone numbers, e-mail addresses or messenger IDs. Contact details are shared when a quote is accepted."
     },
     "optionalHint": "Optional",
-    "requestQuote": "Request a quote"
+    "requestQuote": "Request a quote",
+    "feedHint": "Tell more buyers: post this listing on the feed as a \"For sale\" post.",
+    "postToFeed": "Post to the feed"
   },
   "deals": {
     "title": "Deals",
