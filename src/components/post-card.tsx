@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { CommentForm } from "@/components/comment-form";
 import { SizeBadge, VerificationBadge } from "@/components/badges";
-import { Button, Card } from "@/components/ui";
+import { Button, buttonClass, Card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import {
   deleteCommentAction,
@@ -9,7 +9,8 @@ import {
   toggleInterestAction,
   toggleSaveAction,
 } from "@/app/[locale]/(app)/actions";
-import type { PostKind } from "@/lib/feed";
+import type { FeedRfq, PostKind } from "@/lib/feed";
+import { formatMoney } from "@/lib/money";
 import { relativeTime } from "@/lib/time";
 
 export type FeedComment = {
@@ -28,6 +29,7 @@ export type FeedPost = {
   created_at: string;
   expires_at: string | null;
   company_id: string;
+  rfq?: FeedRfq | null;
   company: {
     id: string;
     name: string;
@@ -119,6 +121,10 @@ export function PostCard({
 
       <p className="whitespace-pre-wrap break-words">{post.body}</p>
 
+      {post.kind === "buy" && (
+        <RfqBlock post={post} mine={mine} now={now} locale={locale} />
+      )}
+
       {post.kind === "deal" && post.expires_at && (
         <p className={`text-sm font-medium ${ended ? "text-muted" : "text-rose-700"}`}>
           {ended ? t("dealEnded") : t("dealEnds", { when: relativeTime(new Date(post.expires_at), locale, now) })}
@@ -195,5 +201,38 @@ export function PostCard({
         </details>
       )}
     </Card>
+  );
+}
+
+/** The request a buy post is about, with the one action sellers take: send a quote. */
+function RfqBlock({ post, mine, now, locale }: { post: FeedPost; mine: boolean; now: number; locale: string }) {
+  const t = useTranslations("feed.rfq");
+  const r = post.rfq ?? null;
+  const open = r !== null && r.status === "open" && !(r.expires_at && new Date(r.expires_at).getTime() <= now);
+
+  if (!r) {
+    // Closed requests are visible to the buyer and to sellers who quoted; for everyone else the row is hidden.
+    return <p className="rounded-lg border border-line bg-brand-50 p-3 text-sm text-muted">{t("ended")}</p>;
+  }
+  const facts = [
+    r.quantity ? t("qty", { qty: `${r.quantity.toLocaleString(locale)}${r.unit ? ` ${r.unit}` : ""}` }) : null,
+    r.target_unit_price_minor !== null ? t("target", { price: formatMoney(r.target_unit_price_minor, r.currency, locale) }) : null,
+    r.needed_by ? t("neededBy", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(r.needed_by)) }) : null,
+    r.ship_to_country ? t("shipTo", { country: new Intl.DisplayNames([locale], { type: "region" }).of(r.ship_to_country) ?? r.ship_to_country }) : null,
+  ].filter(Boolean) as string[];
+
+  return (
+    <div className="space-y-2 rounded-lg border border-line bg-brand-50 p-3">
+      <p className="text-xs font-medium uppercase tracking-wide text-muted">{t("title")}</p>
+      <p className="font-medium text-ink">{r.title}</p>
+      {facts.length > 0 && <p className="text-sm text-muted">{facts.join(" · ")}</p>}
+      {open ? (
+        <Link href={`/deals/${r.id}`} className={buttonClass(mine ? "secondary" : "primary")}>
+          {mine ? t("viewMine") : t("sendQuote")}
+        </Link>
+      ) : (
+        <p className="text-sm text-muted">{t(`status.${r.status}`)}</p>
+      )}
+    </div>
   );
 }

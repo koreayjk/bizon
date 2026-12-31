@@ -7,12 +7,23 @@ import { Alert, Button, Field, Select, Textarea } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { DEAL_DURATIONS, type PostKind } from "@/lib/feed";
 
-export function PostForm({ kind, deals }: { kind: PostKind; deals: { id: string; label: string }[] }) {
+export function PostForm({
+  kind,
+  deals,
+  rfqs,
+  initialRfq,
+}: {
+  kind: PostKind;
+  deals: { id: string; label: string }[];
+  rfqs: { id: string; label: string }[];
+  initialRfq?: string;
+}) {
   const t = useTranslations("post");
   const tf = useTranslations("feed");
   const te = useTranslations("errors");
   const [state, action, pending] = useActionState(createPostAction, undefined);
   const noDeals = kind === "done" && deals.length === 0;
+  const noRfqs = kind === "buy" && rfqs.length === 0;
 
   return (
     <form action={action} className="space-y-5">
@@ -45,6 +56,30 @@ export function PostForm({ kind, deals }: { kind: PostKind; deals: { id: string;
         </Field>
       )}
 
+      {kind === "buy" && (
+        <Field label={t("rfqLabel")} hint={noRfqs ? undefined : t("rfqHint")} htmlFor="rfqId">
+          {noRfqs ? (
+            <div className="space-y-2">
+              <Alert tone="info">{t("noRfqs")}</Alert>
+              <Link href="/deals/new" className="inline-flex min-h-11 items-center text-brand-600 underline">
+                {t("newRfq")}
+              </Link>
+            </div>
+          ) : (
+            <Select id="rfqId" name="rfqId" defaultValue={initialRfq ?? ""} required>
+              <option value="" disabled>
+                {t("rfqPlaceholder")}
+              </option>
+              {rfqs.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      )}
+
       {kind === "deal" && (
         <Field label={t("durationLabel")} htmlFor="duration">
           <Select id="duration" name="duration" defaultValue="h48" required>
@@ -69,7 +104,7 @@ export function PostForm({ kind, deals }: { kind: PostKind; deals: { id: string;
         />
       </Field>
 
-      <Button type="submit" disabled={pending || noDeals} className="w-full">
+      <Button type="submit" disabled={pending || noDeals || noRfqs} className="w-full">
         {t("submit")}
       </Button>
     </form>

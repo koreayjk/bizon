@@ -4,12 +4,13 @@ import { Card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getAppContext } from "@/lib/app-context";
 import { isPostKind, POST_KINDS } from "@/lib/feed";
+import { currentTime } from "@/lib/time";
 
-export default async function NewPostPage({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
+export default async function NewPostPage({ searchParams }: { searchParams: Promise<{ kind?: string; rfq?: string }> }) {
   const t = await getTranslations("post");
   const tf = await getTranslations("feed");
   const locale = await getLocale();
-  const { kind } = await searchParams;
+  const { kind, rfq: rfqParam } = await searchParams;
 
   if (!isPostKind(kind)) {
     return (
@@ -44,10 +45,32 @@ export default async function NewPostPage({ searchParams }: { searchParams: Prom
     }));
   }
 
+  // "Buy" posts are written about one of your open requests that has no post yet.
+  let rfqs: { id: string; label: string }[] = [];
+  if (kind === "buy") {
+    const { supabase, company } = await getAppContext();
+    const { data: open } = await supabase
+      .from("rfqs")
+      .select("id, title, quantity, unit, expires_at")
+      .eq("buyer_company_id", company.id)
+      .eq("status", "open")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    const ids = (open ?? []).map((r) => r.id as string);
+    const { data: posted } = ids.length ? await supabase.from("posts").select("rfq_id").eq("kind", "buy").in("rfq_id", ids) : { data: [] };
+    const taken = new Set((posted ?? []).map((p) => p.rfq_id as string));
+    rfqs = (open ?? [])
+      .filter((r) => !taken.has(r.id as string) && !(r.expires_at && new Date(r.expires_at as string).getTime() <= currentTime()))
+      .map((r) => ({
+        id: r.id as string,
+        label: r.quantity ? `${r.title} · ${(r.quantity as number).toLocaleString(locale)}${r.unit ? ` ${r.unit}` : ""}` : (r.title as string),
+      }));
+  }
+
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-2xl font-semibold text-brand-900">{t("title")}</h1>
-      <PostForm kind={kind} deals={deals} />
+      <PostForm kind={kind} deals={deals} rfqs={rfqs} initialRfq={rfqs.some((r) => r.id === rfqParam) ? rfqParam : undefined} />
     </div>
   );
 }

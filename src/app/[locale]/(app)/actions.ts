@@ -12,7 +12,12 @@ const uuid = z.string().uuid();
 
 /** Database exception -> `errors.*` translation key. */
 function mapError(message: string | undefined) {
-  return message?.includes("contact_info_not_allowed") ? "contact_info_not_allowed" : "generic";
+  if (message?.includes("contact_info_not_allowed")) return "contact_info_not_allowed";
+  if (message?.includes("posts_one_buy_per_rfq")) return "buy_post_exists";
+  if (message?.includes("posts_buy_needs_rfq")) return "rfq_required";
+  // a request that is not yours, closed or expired is refused by the insert policy
+  if (message?.includes("row-level security")) return "rfq_not_open";
+  return "generic";
 }
 
 export async function createPostAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -37,9 +42,17 @@ export async function createPostAction(_prev: FormState, formData: FormData): Pr
     dealId = parsed.data;
   }
 
+  // A buy post always carries one of your open requests for quotes: that is what sellers answer.
+  let rfqId: string | null = null;
+  if (kind === "buy") {
+    const parsed = uuid.safeParse(formData.get("rfqId"));
+    if (!parsed.success) return { error: "rfq_required", body };
+    rfqId = parsed.data;
+  }
+
   const { error } = await supabase
     .from("posts")
-    .insert({ company_id: company.id, kind, body, expires_at: expiresAt, deal_id: dealId });
+    .insert({ company_id: company.id, kind, body, expires_at: expiresAt, deal_id: dealId, rfq_id: rfqId });
   if (error) return { error: mapError(error.message), body };
 
   revalidatePath(`/${locale}/home`);

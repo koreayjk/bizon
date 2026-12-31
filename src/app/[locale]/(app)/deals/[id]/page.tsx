@@ -46,6 +46,7 @@ export default async function RfqPage({ params }: { params: Promise<{ id: string
   const quotes = (qdata ?? []) as unknown as Quote[];
   const myQuote = mine ? null : (quotes[0] ?? null);
   const { data: deal } = await supabase.from("deals").select("id").eq("rfq_id", r.id).maybeSingle();
+  const { data: feedPost } = mine && open ? await supabase.from("posts").select("id").eq("kind", "buy").eq("rfq_id", r.id).maybeSingle() : { data: null };
 
   let cost: number = settingDefaults["credits.quote_cost"];
   let balance = 0;
@@ -118,6 +119,26 @@ export default async function RfqPage({ params }: { params: Promise<{ id: string
             <VerificationBadge level={r.buyer.verification_level} />
             <SizeBadge tier={r.buyer.size_tier} />
           </div>
+        </Card>
+      )}
+
+      {mine && open && (
+        <Card className="space-y-2">
+          {feedPost ? (
+            <>
+              <p className="text-sm text-muted">{t("detail.onFeed")}</p>
+              <Link href="/home?kind=buy" className="inline-flex min-h-11 items-center text-brand-600 underline">
+                {t("detail.viewOnFeed")}
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted">{t("detail.feedHint")}</p>
+              <Link href={`/post/new?kind=buy&rfq=${r.id}`} className={buttonClass("secondary")}>
+                {t("detail.postToFeed")}
+              </Link>
+            </>
+          )}
         </Card>
       )}
 

@@ -227,7 +227,9 @@
     "business_required": "Get Business Verified first.",
     "already_pending": "You already have an application under review.",
     "note_required": "Write a note so the applicant knows why.",
-    "verification_not_pending": "This application was already reviewed."
+    "verification_not_pending": "This application was already reviewed.",
+    "rfq_required": "Choose one of your open requests.",
+    "buy_post_exists": "This request already has a post."
   },
   "nav": {
     "label": "Main navigation",
@@ -269,7 +271,24 @@
     "delete": "Delete",
     "deleteConfirm": "Delete this post for good?",
     "deleteYes": "Yes, delete",
-    "commentDelete": "Remove"
+    "commentDelete": "Remove",
+    "rfq": {
+      "title": "Request for quotes",
+      "qty": "Quantity {qty}",
+      "target": "Target {price}",
+      "neededBy": "Needed by {date}",
+      "shipTo": "Ship to {country}",
+      "sendQuote": "Send a quote",
+      "viewMine": "View my request",
+      "ended": "This request is no longer open.",
+      "status": {
+        "open": "Open",
+        "closed": "Closed",
+        "awarded": "Awarded",
+        "cancelled": "Cancelled",
+        "expired": "Expired"
+      }
+    }
   },
   "post": {
     "title": "New post",
@@ -294,7 +313,12 @@
     "dealPlaceholder": "Choose a deal",
     "noDeals": "You have no deals yet. Finish a deal first, then share it here.",
     "submit": "Post",
-    "changeKind": "Change type"
+    "changeKind": "Change type",
+    "rfqLabel": "Your request",
+    "rfqHint": "Sellers answer this post by sending a quote on the request you choose.",
+    "rfqPlaceholder": "Choose one of your open requests",
+    "noRfqs": "You have no open request without a post. Create a request first; sellers answer it with quotes.",
+    "newRfq": "Create a request for quotes"
   },
   "market": {
     "title": "Market",
@@ -402,7 +426,11 @@
       "about": "Regarding listing",
       "closeRequest": "Close request",
       "cancelRequest": "Cancel request",
-      "reopen": "Reopen"
+      "reopen": "Reopen",
+      "feedHint": "Reach more sellers: post this request on the feed as a \"Looking to buy\" post.",
+      "postToFeed": "Post to the feed",
+      "onFeed": "This request is on the feed.",
+      "viewOnFeed": "View on the feed"
     },
     "form": {
       "title": "Request a quote",

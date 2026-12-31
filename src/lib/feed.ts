@@ -34,3 +34,21 @@ export function rankPosts<T extends Rankable>(
   };
   return [...posts].sort((a, b) => key(b) - key(a));
 }
+
+/** The request behind a "buy" post, as shown in the feed. `null` once it is no longer visible to the reader. */
+export type FeedRfq = {
+  id: string;
+  title: string;
+  kind: "product" | "service";
+  quantity: number | null;
+  unit: string | null;
+  target_unit_price_minor: number | null;
+  currency: string;
+  needed_by: string | null;
+  ship_to_country: string | null;
+  status: "open" | "closed" | "awarded" | "cancelled" | "expired";
+  expires_at: string | null;
+};
+
+export const FEED_RFQ_SELECT =
+  "rfq:rfqs(id, title, kind, quantity, unit, target_unit_price_minor, currency, needed_by, ship_to_country, status, expires_at)";

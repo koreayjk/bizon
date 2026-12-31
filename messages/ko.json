@@ -227,7 +227,9 @@
     "business_required": "먼저 Business Verified를 받아야 합니다.",
     "already_pending": "이미 심사 중인 신청이 있습니다.",
     "note_required": "신청자가 이유를 알 수 있도록 메모를 적어 주세요.",
-    "verification_not_pending": "이미 심사가 끝난 신청입니다."
+    "verification_not_pending": "이미 심사가 끝난 신청입니다.",
+    "rfq_required": "진행 중인 내 견적 요청을 선택해 주세요.",
+    "buy_post_exists": "이 견적 요청은 이미 글이 올라가 있습니다."
   },
   "nav": {
     "label": "주요 메뉴",
@@ -269,7 +271,24 @@
     "delete": "삭제",
     "deleteConfirm": "이 글을 완전히 삭제할까요?",
     "deleteYes": "네, 삭제",
-    "commentDelete": "삭제"
+    "commentDelete": "삭제",
+    "rfq": {
+      "title": "견적 요청",
+      "qty": "수량 {qty}",
+      "target": "목표가 {price}",
+      "neededBy": "필요 시기 {date}",
+      "shipTo": "배송지 {country}",
+      "sendQuote": "견적 보내기",
+      "viewMine": "내 요청 보기",
+      "ended": "더 이상 진행 중이 아닌 요청입니다.",
+      "status": {
+        "open": "진행 중",
+        "closed": "마감",
+        "awarded": "낙찰",
+        "cancelled": "취소",
+        "expired": "기간 만료"
+      }
+    }
   },
   "post": {
     "title": "새 글",
@@ -294,7 +313,12 @@
     "dealPlaceholder": "거래를 선택하세요",
     "noDeals": "아직 거래가 없습니다. 거래를 마친 뒤에 여기서 알릴 수 있습니다.",
     "submit": "올리기",
-    "changeKind": "종류 바꾸기"
+    "changeKind": "종류 바꾸기",
+    "rfqLabel": "연결할 견적 요청",
+    "rfqHint": "판매 업체는 선택한 견적 요청에 견적을 보내는 방식으로 이 글에 답합니다.",
+    "rfqPlaceholder": "진행 중인 내 견적 요청 선택",
+    "noRfqs": "글을 올릴 수 있는 진행 중인 견적 요청이 없습니다. 먼저 견적 요청을 만들어 주세요. 판매 업체가 견적으로 답합니다.",
+    "newRfq": "견적 요청 만들기"
   },
   "market": {
     "title": "마켓",
@@ -402,7 +426,11 @@
       "about": "관련 등록",
       "closeRequest": "요청 마감",
       "cancelRequest": "요청 취소",
-      "reopen": "다시 열기"
+      "reopen": "다시 열기",
+      "feedHint": "더 많은 판매 업체에게 알리려면 이 요청을 피드에 \"구해요\" 글로 올려 보세요.",
+      "postToFeed": "피드에 올리기",
+      "onFeed": "이 요청은 피드에 올라가 있습니다.",
+      "viewOnFeed": "피드에서 보기"
     },
     "form": {
       "title": "견적 요청",

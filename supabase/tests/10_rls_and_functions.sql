@@ -618,3 +618,31 @@ begin
   perform t.su();
   update public.profiles set is_admin = false where id = A;
 end $$;
+
+-- 19. buy posts carry an open request of the author ---------------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        ca uuid := t.id('ca'); cb uuid := t.id('cb'); r_open uuid; r_closed uuid; r_expired uuid; r_other uuid;
+begin
+  insert into public.rfqs (buyer_company_id, title, quantity, status) values (cb, 'Open request', 10, 'open') returning id into r_open;
+  insert into public.rfqs (buyer_company_id, title, quantity, status) values (cb, 'Closed request', 10, 'closed') returning id into r_closed;
+  insert into public.rfqs (buyer_company_id, title, quantity, status, expires_at) values (cb, 'Expired request', 10, 'open', now() - interval '1 day') returning id into r_expired;
+  insert into public.rfqs (buyer_company_id, title, quantity, status) values (ca, 'Alpha request', 10, 'open') returning id into r_other;
+
+  perform t.as_user(B);
+  perform t.fails('buy post without a request', format($q$insert into public.posts (company_id, kind, body) values (%L,'buy','Looking for tea')$q$, cb), 'posts_buy_needs_rfq');
+  perform t.fails('buy post with someone else''s request', format($q$insert into public.posts (company_id, kind, body, rfq_id) values (%L,'buy','Looking for tea',%L)$q$, cb, r_other), 'row-level security');
+  perform t.fails('buy post with a closed request', format($q$insert into public.posts (company_id, kind, body, rfq_id) values (%L,'buy','Looking for tea',%L)$q$, cb, r_closed), 'row-level security');
+  perform t.fails('buy post with an expired request', format($q$insert into public.posts (company_id, kind, body, rfq_id) values (%L,'buy','Looking for tea',%L)$q$, cb, r_expired), 'row-level security');
+  insert into public.posts (company_id, kind, body, rfq_id) values (cb, 'buy', 'Looking for 500 kg of green tea', r_open);
+  perform t.fails('second buy post for the same request', format($q$insert into public.posts (company_id, kind, body, rfq_id) values (%L,'buy','Again',%L)$q$, cb, r_open), 'posts_one_buy_per_rfq');
+  perform t.fails('contact info is still blocked', format($q$insert into public.posts (company_id, kind, body, rfq_id) values (%L,'buy','Call 010-1234-5678',%L)$q$, cb, r_other), 'contact_info_not_allowed|row-level security');
+  insert into public.posts (company_id, kind, body) values (cb, 'news', 'Other kinds need no request');
+  perform t.su();
+  perform t.rows('the linked request is readable through the post', format('select 1 from public.posts where kind = %L and rfq_id = %L', 'buy', r_open), 1);
+
+  -- a seller sees the buy post and the open request behind it
+  perform t.as_user(A);
+  perform t.rows('seller sees the open request of a buy post', format('select 1 from public.posts p join public.rfqs r on r.id = p.rfq_id where p.rfq_id = %L', r_open), 1);
+  perform t.su();
+end $$;
