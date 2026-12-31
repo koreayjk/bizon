@@ -86,6 +86,9 @@ export default async function CompanyPage() {
           <Link href="/admin/reports" className={buttonClass("secondary")}>
             {ta("manageReports")}
           </Link>
+          <Link href="/admin/errors" className={buttonClass("secondary")}>
+            {ta("manageErrors")}
+          </Link>
         </Card>
       )}
     </div>

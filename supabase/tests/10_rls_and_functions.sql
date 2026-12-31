@@ -948,3 +948,52 @@ begin
   perform t.su();
   perform t.rows('removed listing is archived, not deleted', format($q$select 1 from public.products where id = %L and status = 'archived'$q$, prod), 1);
 end $$;
+
+-- 26. error log ----------------------------------------------------------------------------------
+do $$
+declare A uuid := 'a0000000-0000-0000-0000-00000000000a'; B uuid := 'b0000000-0000-0000-0000-00000000000b';
+        eid uuid; n int;
+begin
+  update public.profiles set is_admin = (id = A);
+  delete from public.error_logs;
+
+  perform t.as_anon();
+  perform public.log_error('client', 'TypeError: x is undefined', 'at foo (bar.js:1)', '/en/home');
+  perform public.log_error('client', 'TypeError: x is undefined', 'at foo (bar.js:1)', '/en/home');
+  perform public.log_error('server', 'Boom', null, '/en/market/:id');
+  perform public.log_error('nonsense', 'ignored', null, null);
+  perform public.log_error('client', '   ', null, null);
+  perform t.fails('signed-out visitors cannot read the log', 'select 1 from public.error_logs', 'permission denied');
+  perform t.fails('signed-out visitors cannot write directly', $q$insert into public.error_logs (fingerprint, source, message) values ('x','client','y')$q$, 'permission denied');
+  perform t.su();
+  perform t.rows('identical errors are grouped, bad input ignored', 'select 1 from public.error_logs', 2);
+  perform t.rows('counter counts', $q$select 1 from public.error_logs where message like 'TypeError%' and occurrences = 2$q$, 1);
+
+  perform t.as_user(B);
+  perform public.log_error('client', 'Signed-in error', null, '/en/home');
+  perform t.rows('ordinary users cannot read the log', 'select 1 from public.error_logs', 0);
+  perform t.fails('ordinary users cannot resolve', format($q$select public.resolve_error(%L)$q$, gen_random_uuid()), 'not_allowed');
+  perform t.su();
+  perform t.rows('account id is kept for signed-in reports', format($q$select 1 from public.error_logs where message = 'Signed-in error' and last_user_id = %L$q$, B), 1);
+
+  perform t.as_user(A);
+  perform t.rows('admin reads the log', 'select 1 from public.error_logs', 3);
+  select id into eid from public.error_logs where message = 'Boom';
+  perform public.resolve_error(eid);
+  perform t.rows('resolved', 'select 1 from public.error_logs where resolved_at is not null', 1);
+  perform t.fails('unknown id', format($q$select public.resolve_error(%L)$q$, gen_random_uuid()), 'error_not_found');
+  perform t.su();
+
+  perform public.log_error('server', 'Boom', null, '/en/market/:id');
+  perform t.rows('it happened again: open again', 'select 1 from public.error_logs where message = ''Boom'' and resolved_at is null and occurrences = 2', 1);
+
+  perform public.log_error('client', repeat('x', 900), repeat('y', 9000), repeat('/p', 400));
+  perform t.rows('long text is cut', $q$select 1 from public.error_logs where length(message) = 500 and length(stack) = 4000 and length(path) = 300$q$, 1);
+
+  -- flood: more than 200 new kinds in a minute are ignored
+  perform public.log_error('client', 'flood ' || i, null, null) from generate_series(1, 300) i;
+  select count(*) into n from public.error_logs where message like 'flood %';
+  perform t.rows('floods are capped', 'select 1 from public.error_logs where message like ''flood %''', n);
+  if n > 200 then raise exception 'flood not capped: %', n; end if;
+  delete from public.error_logs;
+end $$;

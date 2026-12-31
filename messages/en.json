@@ -742,7 +742,28 @@
       "doneDismissed": "Report dismissed.",
       "failed": "Could not update the report. Please try again."
     },
-    "manageReports": "Review reports"
+    "manageReports": "Review reports",
+    "errors": {
+      "title": "Errors",
+      "back": "Back to my company",
+      "intro": "Errors from the app and from people's browsers. The same error is shown once with a counter.",
+      "tabOpen": "Open",
+      "tabResolved": "Resolved",
+      "emptyOpen": "No open errors.",
+      "emptyResolved": "Nothing resolved yet.",
+      "server": "Server",
+      "client": "Browser",
+      "times": "{n} times",
+      "lastSeen": "last {when}",
+      "firstSeen": "first seen {when}",
+      "stack": "Technical details",
+      "resolve": "Mark as resolved",
+      "reopen": "Reopen",
+      "doneResolved": "Marked as resolved. It reopens by itself if it happens again.",
+      "doneReopened": "Reopened.",
+      "failed": "Could not update. Please try again."
+    },
+    "manageErrors": "Review errors"
   },
   "account": {
     "delete": {
@@ -927,7 +948,7 @@
             "- Content: posts, comments, listings, requests, quotes, chat messages, reviews, reports and blocks.",
             "- Verification documents: files you upload to apply for a verification badge. They are private; only you and the administrators who review them can open them.",
             "- Notifications: your settings and, if you turn on browser push, the push address your browser gives us.",
-            "- Technical data: a sign-in session cookie, and server logs (such as IP address and device) kept by our hosting providers for security."
+            "- Technical data: a sign-in session cookie, and server logs (such as IP address and device) kept by our hosting providers for security. If something breaks, the app also stores an error report in our own database: the error message and technical details, the page address (without personal parts), the time and, if you were signed in, your account id. E-mail addresses and long numbers are removed from it first."
           ]
         },
         {
@@ -965,7 +986,8 @@
             "- your sign-in, profile settings, notifications and the chat messages you wrote are deleted;",
             "- if you were the last person in your company, its listings, posts, open requests, quotes that were not accepted, contact details and files are deleted;",
             "- if your company has deal history, the deals and reviews stay for the other company. Your company then appears as \"Deleted company\" with no personal data.",
-            "Backups kept by our providers may hold copies for a limited time."
+            "Backups kept by our providers may hold copies for a limited time.",
+            "Error reports are kept until they are resolved plus 30 days, and at most 90 days after they last happened."
           ]
         },
         {
@@ -1000,5 +1022,12 @@
         }
       ]
     }
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "body": "We have been told about it. Please try again.",
+    "code": "Error code: {code}",
+    "retry": "Try again",
+    "home": "Go to start page"
   }
 }

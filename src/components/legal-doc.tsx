@@ -30,24 +30,32 @@ export async function LegalDoc({ doc }: { doc: "terms" | "privacy" }) {
       </header>
       {legal.draft && <Alert tone="info">{t("draftBanner")}</Alert>}
       {sections.map((s) => {
-        const items = s.body.filter((l) => l.startsWith("- "));
-        const paragraphs = s.body.filter((l) => !l.startsWith("- "));
+        // Keep the written order: runs of "- " lines become one list, everything else is a paragraph.
+        const blocks: ({ type: "p"; text: string } | { type: "ul"; items: string[] })[] = [];
+        for (const line of s.body) {
+          const last = blocks[blocks.length - 1];
+          if (line.startsWith("- ")) {
+            if (last?.type === "ul") last.items.push(line.slice(2));
+            else blocks.push({ type: "ul", items: [line.slice(2)] });
+          } else blocks.push({ type: "p", text: line });
+        }
         return (
           <section key={s.title} className="space-y-2">
             <h2 className="text-lg font-semibold text-brand-900">{fill(s.title)}</h2>
-            {paragraphs.map((p, i) => (
-              <p key={i} className="break-words text-ink">
-                {fill(p)}
-              </p>
-            ))}
-            {items.length > 0 && (
-              <ul className="list-disc space-y-1 pl-5 text-ink">
-                {items.map((li, i) => (
-                  <li key={i} className="break-words">
-                    {fill(li.slice(2))}
-                  </li>
-                ))}
-              </ul>
+            {blocks.map((blk, i) =>
+              blk.type === "p" ? (
+                <p key={i} className="break-words text-ink">
+                  {fill(blk.text)}
+                </p>
+              ) : (
+                <ul key={i} className="list-disc space-y-1 pl-5 text-ink">
+                  {blk.items.map((li, j) => (
+                    <li key={j} className="break-words">
+                      {fill(li)}
+                    </li>
+                  ))}
+                </ul>
+              ),
             )}
           </section>
         );
