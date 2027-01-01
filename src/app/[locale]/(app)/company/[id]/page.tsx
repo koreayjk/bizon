@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { CohortBadge, SizeBadge, VerificationBadge } from "@/components/badges";
 import { CompanyLogo } from "@/components/company-logo";
 import { ListingCard, type Listing } from "@/components/listing-card";
+import { PostCard, type FeedPost } from "@/components/post-card";
 import { Alert, Button, buttonClass, Card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getAppContext } from "@/lib/app-context";
 import { tagOptionKey } from "@/lib/company-options";
+import { FEED_POST_SELECT, loadPostExtras } from "@/lib/feed-data";
 import { LISTING_SELECT } from "@/lib/listing";
 import { blockCompanyAction, unblockCompanyAction } from "../blocked/actions";
 import { currentTime, relativeTime } from "@/lib/time";
@@ -35,8 +37,20 @@ type Review = {
   reviewer: { id: string; name: string } | null;
 };
 
-export default async function CompanyProfilePage({ params }: { params: Promise<{ id: string }> }) {
+const TABS = ["listings", "posts", "reviews"] as const;
+type Tab = (typeof TABS)[number];
+const POSTS_SHOWN = 20;
+
+export default async function CompanyProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const { id } = await params;
+  const { tab: tabParam } = await searchParams;
+  const tab: Tab = TABS.find((x) => x === tabParam) ?? "listings";
   if (!UUID.test(id)) notFound();
   const t = await getTranslations("profile");
   const tOpt = await getTranslations("options");
@@ -57,7 +71,7 @@ export default async function CompanyProfilePage({ params }: { params: Promise<{
   const p = data as unknown as Profile;
   const mine = p.id === company.id;
 
-  const [{ data: listingRows }, { data: reviewRows }] = await Promise.all([
+  const [{ data: listingRows }, { data: reviewRows }, { data: postRows }] = await Promise.all([
     supabase.from("products").select(LISTING_SELECT).eq("company_id", p.id).eq("status", "published").order("created_at", { ascending: false }).limit(20),
     supabase
       .from("reviews")
@@ -65,7 +79,14 @@ export default async function CompanyProfilePage({ params }: { params: Promise<{
       .eq("reviewee_company_id", p.id)
       .order("created_at", { ascending: false })
       .limit(200),
+    // Only the open tab's posts are needed; one extra row tells whether there are more than we show.
+    tab === "posts"
+      ? supabase.from("posts").select(FEED_POST_SELECT).eq("company_id", p.id).order("created_at", { ascending: false }).limit(POSTS_SHOWN + 1)
+      : Promise.resolve({ data: null }),
   ]);
+  const allPosts = (postRows ?? []) as unknown as FeedPost[];
+  const posts = allPosts.slice(0, POSTS_SHOWN);
+  const extras = tab === "posts" ? await loadPostExtras(supabase, posts.map((x) => x.id)) : null;
   const { data: blockRow } = mine ? { data: null } : await supabase.from("blocks").select("blocked_company_id").eq("blocked_company_id", p.id).maybeSingle();
   const iBlocked = blockRow !== null;
   const listings = (listingRows ?? []) as unknown as Listing[];
@@ -163,44 +184,84 @@ export default async function CompanyProfilePage({ params }: { params: Promise<{
         <p className="text-sm text-muted">{t("contactPrivate")}</p>
       </Card>
 
-      <section className="space-y-3">
-        <h2 className="font-semibold text-brand-900">{t("listings", { n: listings.length })}</h2>
-        {listings.length === 0 ? (
-          <Card className="text-center text-muted">{t("noListings")}</Card>
-        ) : (
-          listings.map((l) => <ListingCard key={l.id} listing={l} hideCompany />)
-        )}
-      </section>
+      <nav aria-label={t("tabsLabel")} className="flex gap-2 border-b border-line">
+        {TABS.map((k) => {
+          const label = k === "listings" ? t("tabListings") : k === "posts" ? t("tabPosts") : t("reviews");
+          return (
+            <Link
+              key={k}
+              href={k === "listings" ? `/company/${p.id}` : `/company/${p.id}?tab=${k}`}
+              aria-current={tab === k ? "page" : undefined}
+              className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium transition-colors ${
+                tab === k ? "border-brand-600 text-brand-900" : "border-transparent text-muted hover:text-brand-700"
+              }`}
+            >
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
 
-      <section className="space-y-3">
-        <h2 className="font-semibold text-brand-900">
-          {t("reviews")}
-          {average !== null && (
-            <span className="ml-2 text-base font-normal text-muted">
-              ★ {average.toFixed(1)} ({reviews.length})
-            </span>
+      {tab === "listings" && (
+        <section className="space-y-3">
+          {listings.length === 0 ? (
+            <Card className="text-center text-muted">{t("noListings")}</Card>
+          ) : (
+            listings.map((l) => <ListingCard key={l.id} listing={l} hideCompany />)
           )}
-        </h2>
-        {reviews.length === 0 ? (
-          <Card className="text-center text-muted">{t("noReviews")}</Card>
-        ) : (
-          reviews
-            .filter((r) => r.comment)
-            .slice(0, 5)
-            .map((r, i) => (
-              <Card key={i} className="space-y-1 p-4">
-                <p className="text-sm">
-                  <span aria-label={t("stars", { n: r.rating })}>{"★".repeat(r.rating)}</span>
-                  <span className="text-brand-300">{"★".repeat(5 - r.rating)}</span>
-                  <span className="ml-2 text-muted">
-                    {r.reviewer?.name} · {relativeTime(new Date(r.created_at), locale, now)}
-                  </span>
-                </p>
-                <p className="whitespace-pre-wrap break-words">{r.comment}</p>
-              </Card>
+        </section>
+      )}
+
+      {tab === "posts" && extras && (
+        <section className="space-y-4">
+          {posts.length === 0 ? (
+            <Card className="text-center text-muted">{t("noPosts")}</Card>
+          ) : (
+            posts.map((post) => (
+              <PostCard
+                key={post.id}
+                post={post}
+                myCompanyId={company.id}
+                now={now}
+                interested={extras.interests.some((i) => i.post_id === post.id && i.company_id === company.id)}
+                saved={extras.savedIds.has(post.id)}
+                interestedBy={post.company_id === company.id ? extras.interests.filter((i) => i.post_id === post.id).map((i) => i.company?.name ?? "") : []}
+                comments={extras.comments.filter((c) => c.post_id === post.id)}
+              />
             ))
-        )}
-      </section>
+          )}
+          {allPosts.length > POSTS_SHOWN && <p className="text-center text-sm text-muted">{t("postsLimit", { n: POSTS_SHOWN })}</p>}
+        </section>
+      )}
+
+      {tab === "reviews" && (
+        <section className="space-y-3">
+          {average !== null && (
+            <p className="text-base text-muted">
+              ★ {average.toFixed(1)} ({reviews.length})
+            </p>
+          )}
+          {reviews.length === 0 ? (
+            <Card className="text-center text-muted">{t("noReviews")}</Card>
+          ) : (
+            reviews
+              .filter((r) => r.comment)
+              .slice(0, 5)
+              .map((r, i) => (
+                <Card key={i} className="space-y-1 p-4">
+                  <p className="text-sm">
+                    <span aria-label={t("stars", { n: r.rating })}>{"★".repeat(r.rating)}</span>
+                    <span className="text-brand-300">{"★".repeat(5 - r.rating)}</span>
+                    <span className="ml-2 text-muted">
+                      {r.reviewer?.name} · {relativeTime(new Date(r.created_at), locale, now)}
+                    </span>
+                  </p>
+                  <p className="whitespace-pre-wrap break-words">{r.comment}</p>
+                </Card>
+              ))
+          )}
+        </section>
+      )}
     </div>
   );
 }

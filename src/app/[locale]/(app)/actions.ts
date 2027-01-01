@@ -4,11 +4,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAppContext } from "@/lib/app-context";
-import { DEAL_DURATIONS, isPostKind, type DealDuration } from "@/lib/feed";
+import { DEAL_DURATIONS, isPostKind, kindAllowsPhotos, MAX_POST_IMAGES, type DealDuration } from "@/lib/feed";
 
 export type FormState = { error?: string; body?: string } | undefined;
 
 const uuid = z.string().uuid();
+
+/** Photos are uploaded by the browser into `product-images/{companyId}/{uuid}.{png|jpg|webp}`; the action only accepts such names. */
+const IMAGE_PATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpg|webp)$/i;
 
 /** Database exception -> `errors.*` translation key. */
 function mapError(message: string | undefined) {
@@ -59,9 +62,21 @@ export async function createPostAction(_prev: FormState, formData: FormData): Pr
     productId = parsed.data;
   }
 
-  const { error } = await supabase
-    .from("posts")
-    .insert({ company_id: company.id, kind, body, expires_at: expiresAt, deal_id: dealId, rfq_id: rfqId, product_id: productId });
+  // Photos: only for kinds that allow them, at most MAX_POST_IMAGES, each inside my own folder.
+  const images = kindAllowsPhotos(kind) ? [...new Set(formData.getAll("image").map(String))] : [];
+  if (images.length > MAX_POST_IMAGES) return { error: "too_many_images", body };
+  if (images.some((path) => !IMAGE_PATH.test(path) || !path.startsWith(`${company.id}/`))) return { error: "invalid_image", body };
+
+  const { error } = await supabase.from("posts").insert({
+    company_id: company.id,
+    kind,
+    body,
+    image_paths: images,
+    expires_at: expiresAt,
+    deal_id: dealId,
+    rfq_id: rfqId,
+    product_id: productId,
+  });
   if (error) return { error: mapError(error.message), body };
 
   revalidatePath(`/${locale}/home`);
@@ -115,7 +130,11 @@ export async function deletePostAction(formData: FormData) {
   const { supabase, locale } = await getAppContext();
   const id = uuid.safeParse(formData.get("id"));
   if (!id.success) return;
-  await supabase.from("posts").delete().eq("id", id.data); // RLS: only your own company's posts
+  const { data: row } = await supabase.from("posts").select("image_paths").eq("id", id.data).maybeSingle();
+  const { error } = await supabase.from("posts").delete().eq("id", id.data); // RLS: only your own company's posts
+  // Photos belong to this one post: remove the files too (best effort; a failure only leaves an unused file).
+  const files = (row?.image_paths as string[] | null | undefined) ?? [];
+  if (!error && files.length) await supabase.storage.from("product-images").remove(files).catch(() => undefined);
   revalidatePath(`/${locale}/home`);
 }
 

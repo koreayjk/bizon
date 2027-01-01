@@ -1,6 +1,12 @@
 export const POST_KINDS = ["sell", "buy", "deal", "news", "done"] as const;
 export type PostKind = (typeof POST_KINDS)[number];
 
+/** Photos on a post (the database allows 10; the feed card has room for 4). */
+export const MAX_POST_IMAGES = 4;
+/** Post kinds that may carry photos. "done" posts are written by the system from a finished deal. */
+export const PHOTO_POST_KINDS: readonly PostKind[] = ["news", "sell", "deal", "buy"];
+export const kindAllowsPhotos = (kind: PostKind) => PHOTO_POST_KINDS.includes(kind);
+
 export const isPostKind = (v: unknown): v is PostKind => POST_KINDS.includes(v as PostKind);
 
 /** How long a "deal" (special offer) post stays open, chosen by the author. */

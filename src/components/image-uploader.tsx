@@ -15,10 +15,12 @@ export function ImageUploader({
   companyId,
   paths,
   onChange,
+  max = MAX_IMAGES,
 }: {
   companyId: string;
   paths: string[];
   onChange: (paths: string[]) => void;
+  max?: number;
 }) {
   const t = useTranslations("market.form");
   const te = useTranslations("errors");
@@ -29,7 +31,7 @@ export function ImageUploader({
   async function upload(files: FileList | null) {
     if (!files?.length) return;
     setError(null);
-    const room = MAX_IMAGES - paths.length;
+    const room = max - paths.length;
     const chosen = Array.from(files).slice(0, Math.max(room, 0));
     if (files.length > room) setError("too_many_images");
     setBusy(true);
@@ -82,7 +84,7 @@ export function ImageUploader({
         aria-label={t("addPhotos")}
         tabIndex={-1}
       />
-      <Button type="button" variant="secondary" disabled={busy || paths.length >= MAX_IMAGES} onClick={() => input.current?.click()}>
+      <Button type="button" variant="secondary" disabled={busy || paths.length >= max} onClick={() => input.current?.click()}>
         {busy ? t("uploading") : t("addPhotos")}
       </Button>
       {paths.map((p) => (

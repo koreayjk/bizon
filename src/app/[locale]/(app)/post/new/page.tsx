@@ -11,6 +11,7 @@ export default async function NewPostPage({ searchParams }: { searchParams: Prom
   const tf = await getTranslations("feed");
   const locale = await getLocale();
   const { kind, rfq: rfqParam, product: productParam } = await searchParams;
+  const { company: me } = await getAppContext();
 
   if (!isPostKind(kind)) {
     return (
@@ -84,7 +85,7 @@ export default async function NewPostPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-2xl font-semibold text-brand-900">{t("title")}</h1>
-      <PostForm kind={kind} deals={deals} rfqs={rfqs}
+      <PostForm companyId={me.id} kind={kind} deals={deals} rfqs={rfqs}
         initialRfq={rfqs.some((r) => r.id === rfqParam) ? rfqParam : undefined}
         products={products}
         initialProduct={products.some((p) => p.id === productParam) ? productParam : undefined}

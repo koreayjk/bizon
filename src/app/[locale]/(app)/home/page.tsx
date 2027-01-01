@@ -1,10 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { InstallHint } from "@/components/install-hint";
-import { PostCard, type FeedComment, type FeedPost } from "@/components/post-card";
+import { PostCard, type FeedPost } from "@/components/post-card";
 import { buttonClass, Card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getAppContext } from "@/lib/app-context";
-import { FEED_PRODUCT_SELECT, FEED_RFQ_SELECT, isPostKind, POST_KINDS, rankPosts } from "@/lib/feed";
+import { isPostKind, POST_KINDS, rankPosts } from "@/lib/feed";
+import { FEED_POST_SELECT, loadPostExtras } from "@/lib/feed-data";
 import { currentTime } from "@/lib/time";
 
 const FEED_SIZE = 60;
@@ -16,13 +17,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const { supabase, company } = await getAppContext();
   const now = currentTime();
 
-  let query = supabase
-    .from("posts")
-    .select(
-      `id, kind, body, created_at, expires_at, company_id, ${FEED_RFQ_SELECT}, ${FEED_PRODUCT_SELECT}, company:companies(id, name, country_code, size_tier, verification_level, company_categories(category_id))`,
-    )
-    .order("created_at", { ascending: false })
-    .limit(FEED_SIZE);
+  let query = supabase.from("posts").select(FEED_POST_SELECT).order("created_at", { ascending: false }).limit(FEED_SIZE);
   if (kind) query = query.eq("kind", kind);
 
   const [{ data: postRows }, { data: myCategories }] = await Promise.all([
@@ -35,24 +30,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     categoryIds: (myCategories ?? []).map((c) => c.category_id as string),
     country: company.country_code,
   });
-  const ids = posts.map((p) => p.id);
-
-  // RLS returns my own interests plus everyone's interests on MY posts, nothing else.
-  const [{ data: interestRows }, { data: saveRows }, { data: commentRows }] = ids.length
-    ? await Promise.all([
-        supabase.from("post_interests").select("post_id, company_id, company:companies(name)").in("post_id", ids),
-        supabase.from("post_saves").select("post_id").in("post_id", ids),
-        supabase
-          .from("post_comments")
-          .select("id, post_id, parent_id, body, company_id, company:companies(name)")
-          .in("post_id", ids)
-          .order("created_at"),
-      ])
-    : [{ data: [] }, { data: [] }, { data: [] }];
-
-  const interests = (interestRows ?? []) as unknown as { post_id: string; company_id: string; company: { name: string } | null }[];
-  const savedIds = new Set((saveRows ?? []).map((r) => r.post_id as string));
-  const comments = (commentRows ?? []) as unknown as FeedComment[];
+  const { interests, savedIds, comments } = await loadPostExtras(supabase, posts.map((p) => p.id));
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">

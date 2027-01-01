@@ -1,13 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { createPostAction } from "@/app/[locale]/(app)/actions";
 import { Alert, Button, Field, Select, Textarea } from "@/components/ui";
+import { ImageUploader } from "@/components/image-uploader";
 import { Link } from "@/i18n/navigation";
-import { DEAL_DURATIONS, type PostKind } from "@/lib/feed";
+import { DEAL_DURATIONS, kindAllowsPhotos, MAX_POST_IMAGES, type PostKind } from "@/lib/feed";
 
 export function PostForm({
+  companyId,
   kind,
   deals,
   rfqs,
@@ -15,6 +17,7 @@ export function PostForm({
   products,
   initialProduct,
 }: {
+  companyId: string;
   kind: PostKind;
   deals: { id: string; label: string }[];
   rfqs: { id: string; label: string }[];
@@ -26,6 +29,7 @@ export function PostForm({
   const tf = useTranslations("feed");
   const te = useTranslations("errors");
   const [state, action, pending] = useActionState(createPostAction, undefined);
+  const [photos, setPhotos] = useState<string[]>([]);
   const noDeals = kind === "done" && deals.length === 0;
   const noRfqs = kind === "buy" && rfqs.length === 0;
   const noProducts = (kind === "sell" || kind === "deal") && products.length === 0;
@@ -132,6 +136,12 @@ export function PostForm({
           required
         />
       </Field>
+
+      {kindAllowsPhotos(kind) && (
+        <Field label={t("photosLabel")} hint={t("photosHint", { max: MAX_POST_IMAGES })}>
+          <ImageUploader companyId={companyId} paths={photos} onChange={setPhotos} max={MAX_POST_IMAGES} />
+        </Field>
+      )}
 
       <Button type="submit" disabled={pending || noDeals || noRfqs || noProducts} className="w-full">
         {t("submit")}

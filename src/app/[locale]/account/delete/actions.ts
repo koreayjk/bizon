@@ -17,14 +17,15 @@ async function collectFiles(supabase: Awaited<ReturnType<typeof createClient>>, 
   const { count } = await supabase.from("company_members").select("user_id", { count: "exact", head: true }).eq("company_id", companyId).neq("user_id", userId);
   if ((count ?? 0) > 0) return null; // others stay, so the company's files stay
 
-  const [{ data: company }, { data: products }, { data: verifications }] = await Promise.all([
+  const [{ data: company }, { data: products }, { data: posts }, { data: verifications }] = await Promise.all([
     supabase.from("companies").select("logo_path").eq("id", companyId).maybeSingle(),
     supabase.from("products").select("image_paths").eq("company_id", companyId),
+    supabase.from("posts").select("image_paths").eq("company_id", companyId),
     supabase.from("verifications").select("document_paths").eq("company_id", companyId),
   ]);
   return {
     logos: company?.logo_path ? [company.logo_path as string] : [],
-    images: (products ?? []).flatMap((p) => (p.image_paths as string[]) ?? []),
+    images: [...(products ?? []), ...(posts ?? [])].flatMap((p) => (p.image_paths as string[]) ?? []),
     docs: (verifications ?? []).flatMap((v) => (v.document_paths as string[]) ?? []),
   };
 }

@@ -10,7 +10,7 @@ import {
   toggleSaveAction,
 } from "@/app/[locale]/(app)/actions";
 import { PriceLine, KIND_TONE as LISTING_TONE } from "@/components/listing-card";
-import type { FeedProduct, FeedRfq, PostKind } from "@/lib/feed";
+import { MAX_POST_IMAGES, type FeedProduct, type FeedRfq, type PostKind } from "@/lib/feed";
 import { productImageUrl } from "@/lib/storage";
 import { formatMoney } from "@/lib/money";
 import { relativeTime } from "@/lib/time";
@@ -28,6 +28,7 @@ export type FeedPost = {
   id: string;
   kind: PostKind;
   body: string;
+  image_paths?: string[];
   created_at: string;
   expires_at: string | null;
   company_id: string;
@@ -131,6 +132,8 @@ export function PostCard({
 
       <p className="whitespace-pre-wrap break-words">{post.body}</p>
 
+      {(post.image_paths ?? []).length > 0 && <PostPhotos paths={post.image_paths ?? []} />}
+
       {(post.kind === "sell" || post.kind === "deal") && <ProductBlock post={post} mine={mine} locale={locale} />}
 
       {post.kind === "buy" && (
@@ -222,6 +225,27 @@ export function PostCard({
 }
 
 /** The request a buy post is about, with the one action sellers take: send a quote. */
+/** The post's own photos: one wide picture, or a two-column grid. Tapping one opens it full size in a new tab. */
+function PostPhotos({ paths }: { paths: string[] }) {
+  const t = useTranslations("feed");
+  const shown = paths.slice(0, MAX_POST_IMAGES);
+  return (
+    <ul className={`grid gap-1.5 ${shown.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+      {shown.map((p, i) => {
+        const wide = shown.length === 1 || (shown.length === 3 && i === 0);
+        return (
+          <li key={p} className={`overflow-hidden rounded-lg border border-line bg-brand-50 ${wide ? "col-span-full aspect-[4/3] sm:aspect-[16/9]" : "aspect-square"}`}>
+            <a href={productImageUrl(p)} target="_blank" rel="noopener noreferrer" className="block h-full w-full">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={productImageUrl(p)} alt={t("photoAlt", { n: i + 1 })} className="h-full w-full object-cover" loading="lazy" />
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function RfqBlock({ post, mine, now, locale }: { post: FeedPost; mine: boolean; now: number; locale: string }) {
   const t = useTranslations("feed.rfq");
   const r = post.rfq ?? null;
