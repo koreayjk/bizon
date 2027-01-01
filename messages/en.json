@@ -646,6 +646,7 @@
         "unsupported": "This browser does not support push. On iPhone, add the app to your Home Screen first.",
         "not_configured": "Push is not set up yet.",
         "denied": "Notifications are blocked for this site. Allow them in your browser settings.",
+        "deniedApp": "Notifications are blocked for this app. Allow them in the iPhone Settings app under Notifications.",
         "off": "Push is off on this device.",
         "on": "Push is on for this device."
       }
@@ -983,7 +984,7 @@
             "- Contact details (phone, e-mail, messenger, address): private. They are shown to the other company only after you accept or send an accepted quote.",
             "- Content: posts, comments, listings, requests, quotes, chat messages, reviews, reports and blocks.",
             "- Verification documents: files you upload to apply for a verification badge. They are private; only you and the administrators who review them can open them.",
-            "- Notifications: your settings and, if you turn on browser push, the push address your browser gives us.",
+            "- Notifications: your settings and, if you turn on push, the push address your browser gives us or, in the iPhone app, the device token Apple gives us.",
             "- Technical data: a sign-in session cookie, and server logs (such as IP address and device) kept by our hosting providers for security. If something breaks, the app also stores an error report in our own database: the error message and technical details, the page address (without personal parts), the time and, if you were signed in, your account id. E-mail addresses and long numbers are removed from it first."
           ]
         },
@@ -999,7 +1000,7 @@
           "body": [
             "- Other users see your company profile and the content you post. Chat messages are seen only by the two companies in the chat.",
             "- Administrators see reports, verification applications and content when needed to run the service.",
-            "- Service providers process data for us: database, sign-in and file storage (Supabase), app hosting (Vercel), e-mail sending (Resend, if turned on), Google (if you use Google sign-in) and your browser's push service.",
+            "- Service providers process data for us: database, sign-in and file storage (Supabase), app hosting (Vercel), e-mail sending (Resend, if turned on), Google (if you use Google sign-in), your browser's push service and Apple's push service (iPhone app).",
             "- We may share data when the law requires it."
           ]
         },

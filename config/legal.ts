@@ -5,7 +5,7 @@
 export const legal = {
   /** While true, both pages show a banner saying the text is a draft. */
   draft: true,
-  updated: "2026-12-31",
+  updated: "2027-01-01",
   operator: "[Operator name: to be decided]",
   contactEmail: "[contact e-mail: to be decided]",
   governingLaw: "[governing law and court: to be decided]",

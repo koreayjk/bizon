@@ -2,8 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { removePushSubscriptionAction, savePushSubscriptionAction } from "@/app/[locale]/(app)/notifications/settings/actions";
+import {
+  registerDeviceTokenAction,
+  removePushSubscriptionAction,
+  savePushSubscriptionAction,
+  unregisterDeviceTokenAction,
+} from "@/app/[locale]/(app)/notifications/settings/actions";
 import { Alert, Button } from "@/components/ui";
+import { NATIVE_PUSH_FLAG, NATIVE_PUSH_TOKEN, nativePush } from "@/lib/native-push";
 
 type Status = "checking" | "unsupported" | "not_configured" | "denied" | "off" | "on";
 
@@ -25,12 +31,19 @@ export function PushSetup({ vapidPublicKey }: { vapidPublicKey: string | null })
   const [status, setStatus] = useState<Status>("checking");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [inApp, setInApp] = useState(false); // inside the iPhone app (known only in the browser, so not during the first render)
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       let next: Status;
-      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) next = "unsupported";
+      const native = nativePush();
+      if (native) {
+        if (!cancelled) setInApp(true);
+        // iPhone app: push goes through Apple, not the browser.
+        const { receive } = await native.checkPermissions();
+        next = receive === "denied" ? "denied" : receive === "granted" && localStorage.getItem(NATIVE_PUSH_FLAG) === "on" ? "on" : "off";
+      } else if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) next = "unsupported";
       else if (!vapidPublicKey) next = "not_configured";
       else if (Notification.permission === "denied") next = "denied";
       else {
@@ -44,7 +57,55 @@ export function PushSetup({ vapidPublicKey }: { vapidPublicKey: string | null })
     };
   }, [vapidPublicKey]);
 
+  /** iPhone app: ask permission, let Apple hand out a token, save it. The app bridge (NativePushBridge) keeps it fresh. */
+  async function enableNative() {
+    const native = nativePush();
+    if (!native) return;
+    setBusy(true);
+    setError(false);
+    try {
+      const { receive } = await native.requestPermissions();
+      if (receive !== "granted") return setStatus(receive === "denied" ? "denied" : "off");
+      const token = await new Promise<string>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("no_token")), 15000);
+        Promise.resolve(
+          native.addListener("registration", ((t: { value: string }) => {
+            clearTimeout(timer);
+            resolve(t.value);
+          }) as never),
+        ).catch(reject);
+        native.register().catch(reject);
+      });
+      const res = await registerDeviceTokenAction(token);
+      if (!res.ok) throw new Error("save_failed");
+      localStorage.setItem(NATIVE_PUSH_FLAG, "on");
+      localStorage.setItem(NATIVE_PUSH_TOKEN, token);
+      setStatus("on");
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function disableNative() {
+    setBusy(true);
+    setError(false);
+    try {
+      const token = localStorage.getItem(NATIVE_PUSH_TOKEN);
+      if (token) await unregisterDeviceTokenAction(token);
+      localStorage.removeItem(NATIVE_PUSH_FLAG);
+      localStorage.removeItem(NATIVE_PUSH_TOKEN);
+      setStatus("off");
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function enable() {
+    if (nativePush()) return enableNative();
     if (!vapidPublicKey) return;
     setBusy(true);
     setError(false);
@@ -67,6 +128,7 @@ export function PushSetup({ vapidPublicKey }: { vapidPublicKey: string | null })
   }
 
   async function disable() {
+    if (nativePush()) return disableNative();
     setBusy(true);
     setError(false);
     try {
@@ -87,7 +149,7 @@ export function PushSetup({ vapidPublicKey }: { vapidPublicKey: string | null })
   return (
     <div className="space-y-2" data-push-status={status}>
       {error && <Alert>{t("pushError")}</Alert>}
-      <p className="text-sm text-muted">{t(`device.${status}` as "device.off")}</p>
+      <p className="text-sm text-muted">{t(`device.${status === "denied" && inApp ? "deniedApp" : status}` as "device.off")}</p>
       {status === "off" && (
         <Button type="button" variant="secondary" disabled={busy} onClick={enable}>
           {t("enableDevice")}

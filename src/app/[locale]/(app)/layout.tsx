@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Alert } from "@/components/ui";
+import { NativePushBridge } from "@/components/native-push-bridge";
 import { TabBar } from "@/components/tab-bar";
 import { getAppContext } from "@/lib/app-context";
 import { getSupabaseEnv } from "@/lib/env";
@@ -15,6 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       <div className="pb-24">{children}</div>
       <TabBar />
+      <NativePushBridge />
     </>
   );
 }

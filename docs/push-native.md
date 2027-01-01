@@ -1,6 +1,16 @@
 # 앱 전용 푸시 알림(아이폰) 설계
 
-> 상태: **설계만 있음. 코드·DB 변경 없음.** 아래 "정할 것"에 답하면 구현에 들어갑니다.
+> 상태: **코드 완성(2027-01-01), 실기기 확인 전.** 결정: APNs 직접 전송, 배지 숫자 제외.
+> 운영 DB에 **마이그레이션 24**(`supabase/migrations/20261231101700_native_push.sql`)를 적용해야 동작합니다(아직 적용 안 함, 적용 전 확인).
+> 실제 푸시는 Apple Developer 계정, APNs 키(.p8), Mac·실기기가 있어야 확인할 수 있습니다.
+
+## 0. 구현된 것 / 아직 안 된 것
+- 구현: `device_tokens` 테이블과 등록·해제 함수(`register_device_token`, `unregister_device_token`), 발송 함수 확장(`claim_notification_deliveries`에 `devices`), `src/lib/notify/apns.ts`(JWT 서명, HTTP/2 전송, 샌드박스/운영 서버 자동 판별), `dispatch.ts`, 웹의 알림 설정 화면(앱 안에서는 애플 푸시로 동작), 알림 누르면 해당 화면 이동(`NativePushBridge`), 로그아웃 시 토큰 삭제(`SignOutForm`), 앱 쪽(플러그인 `@capacitor/push-notifications`, `AppDelegate.swift`, `App.entitlements`, 포그라운드 표시 설정), 개인정보 처리방침 문구.
+- 모의 환경에서 확인: DB 규칙(로컬 Postgres), APNs 요청(모의 서버: 헤더·JWT 서명 검증·본문·410/BadDeviceToken/500 처리), 앱 안 웹 동작(가짜 Capacitor).
+- **미확인**: 실제 애플 서버 수신, 실제 폰의 토큰 발급, 웹뷰 안에서 `window.Capacitor.Plugins.PushNotifications` 접근(원격 주소 로드 방식), 알림 탭 이동, TestFlight(운영) 환경.
+- 남은 것: Apple 계정·키 발급, `APNS_*` 환경 변수 저장(Vercel), 마이그레이션 24 적용, 실기기 테스트, 앱스토어 App Privacy 표에 "기기 토큰" 기재.
+
+
 
 ## 1. 왜 필요한가
 - 지금 푸시는 **웹 푸시**(브라우저/홈 화면에 추가한 웹앱)입니다. 서버가 구독 정보(`push_subscriptions`)로 `web-push`를 보냅니다.
@@ -52,7 +62,7 @@ alter table public.device_tokens enable row level security;
 - 실패 처리: 애플이 `BadDeviceToken`/`Unregistered`(410)를 주면 그 토큰을 삭제(웹 푸시와 동일한 정리 방식). 그 외 실패는 기존처럼 재시도 없음.
 - 선택: 앱 아이콘 배지 숫자(안 읽은 알림 수). 넣으려면 발송 시 안 읽은 수를 세는 쿼리 1개 추가.
 
-## 6. 정할 것 (사용자)
+## 6. 결정된 것 (사용자 선택: 전부 권장안)
 1. **APNs 직접 vs FCM** → 권장: APNs 직접.
 2. **배지 숫자**(아이콘에 안 읽은 알림 수)를 넣을지 → 권장: 1차에는 제외, 나중에 추가.
 3. **구현 시점**: Apple Developer 계정이 없어도 코드·자동 테스트는 먼저 만들 수 있지만, **실제 기기 전달은 계정·키·Mac이 있어야 확인** 가능합니다. 권장: 계정 신청을 먼저 하고, 코드는 지금 만들어 두기.
@@ -62,6 +72,9 @@ alter table public.device_tokens enable row level security;
 - 수동(사용자): Xcode로 실기기에서 ① 권한 허용 ② 서버가 보낸 알림 수신 ③ 눌렀을 때 해당 화면으로 이동 ④ 로그아웃 후 수신 안 됨 ⑤ TestFlight(production)에서도 수신. 시뮬레이터는 푸시 수신이 제한적이라 **실기기 필요**.
 
 ## 8. 사용자가 준비할 것
+0. 마이그레이션 24를 Supabase SQL Editor에 붙여 넣어 실행(파일: `supabase/migrations/20261231101700_native_push.sql`, 기존 발송 함수를 바꾸는 운영 DB 변경이므로 Claude가 실행 전에 한 번 더 확인을 받습니다)
 1. Apple Developer Program 가입($99/년)
 2. 가입 후: developer.apple.com → Keys → APNs 사용 키(.p8) 생성, 키 ID·팀 ID 확인 (.p8은 한 번만 내려받을 수 있으니 안전한 곳에 백업, 채팅에 붙여 넣지 않기)
-3. 위 값을 Vercel `bizon` 프로젝트 환경 변수에 직접 저장
+3. 위 값을 Vercel `bizon` 프로젝트 환경 변수에 직접 저장: `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_BUNDLE_ID`(= 번들 ID, 지금 임시값 `com.bizon.app`), `APNS_PRIVATE_KEY`(.p8 파일 내용, 줄바꿈은 `\n`로 써도 됨)
+4. Mac에서 `cd ios-app && npm install && npx cap sync ios` → Xcode에서 Signing & Capabilities → **+ Capability → Push Notifications** 확인(권한 파일은 저장소에 이미 있음) → 실기기에서 실행
+5. 앱에서 로그인 → 알림 설정 → "이 기기에서 푸시 켜기" → 다른 기기에서 알림이 생기게 해서 수신 확인

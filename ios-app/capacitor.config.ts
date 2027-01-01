@@ -15,6 +15,12 @@ const config: CapacitorConfig = {
     cleartext: false,
     allowNavigation: ["bizon-mu.vercel.app"],
   },
+  plugins: {
+    PushNotifications: {
+      // Show a notification even while the app is open.
+      presentationOptions: ["alert", "sound"],
+    },
+  },
   ios: {
     contentInset: "always",
     // The web app hides Google sign-in for this user agent (Google blocks sign-in inside embedded web views).

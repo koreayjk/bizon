@@ -4,6 +4,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { NotificationBell } from "@/components/notification-bell";
 import { Button, buttonClass } from "@/components/ui";
 import { signOutAction } from "@/app/[locale]/(auth)/actions";
+import { SignOutForm } from "@/components/sign-out-form";
 import { Link } from "@/i18n/navigation";
 import { getSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -29,11 +30,11 @@ export async function SiteHeader() {
           {signedIn ? (
             <>
             <NotificationBell />
-            <form action={signOutAction}>
+            <SignOutForm action={signOutAction}>
               <Button type="submit" variant="ghost">
                 {t("signOut")}
               </Button>
-            </form>
+            </SignOutForm>
             </>
           ) : (
             <>

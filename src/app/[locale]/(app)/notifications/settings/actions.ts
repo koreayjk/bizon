@@ -43,3 +43,22 @@ export async function removePushSubscriptionAction(endpoint: string): Promise<{ 
   const { error } = await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint); // RLS: own only
   return { ok: !error };
 }
+
+const deviceToken = z.string().regex(/^[0-9a-fA-F]{32,200}$/);
+
+/** Remembers this phone (iPhone app) for push. A phone that was signed into another account moves to this one. */
+export async function registerDeviceTokenAction(token: string): Promise<{ ok: boolean }> {
+  const { supabase } = await getAppContext();
+  const parsed = deviceToken.safeParse(token);
+  if (!parsed.success) return { ok: false };
+  const { error } = await supabase.rpc("register_device_token", { p_token: parsed.data, p_platform: "ios" });
+  return { ok: !error };
+}
+
+export async function unregisterDeviceTokenAction(token: string): Promise<{ ok: boolean }> {
+  const { supabase } = await getAppContext();
+  const parsed = deviceToken.safeParse(token);
+  if (!parsed.success) return { ok: false };
+  const { error } = await supabase.rpc("unregister_device_token", { p_token: parsed.data });
+  return { ok: !error };
+}
