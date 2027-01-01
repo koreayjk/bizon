@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { beta } from "@config/beta";
 import { brand } from "@config/brand";
 import { Link } from "@/i18n/navigation";
 
@@ -15,6 +16,11 @@ export async function SiteFooter() {
           <Link href="/privacy" className="inline-flex min-h-11 items-center px-2 underline">
             {t("footerPrivacy")}
           </Link>
+          {beta.feedbackUrl && (
+            <a href={beta.feedbackUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-2 underline">
+              {t("footerFeedback")}
+            </a>
+          )}
         </nav>
       </div>
     </footer>

@@ -869,6 +869,7 @@
     "draftBanner": "서비스 출시를 위해 작성한 초안입니다. 아직 법률 검토를 받지 않았고 바뀔 수 있습니다.",
     "updated": "최종 수정일: {date}",
     "footerTerms": "이용약관",
+    "footerFeedback": "의견 보내기",
     "footerPrivacy": "개인정보처리방침",
     "consent": "<terms>이용약관</terms>과 <privacy>개인정보처리방침</privacy>에 동의합니다.",
     "consentGoogle": "구글로 계속하면 <terms>이용약관</terms>과 <privacy>개인정보처리방침</privacy>에 동의한 것으로 봅니다.",

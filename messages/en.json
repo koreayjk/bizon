@@ -869,6 +869,7 @@
     "draftBanner": "This is a draft written to launch the service. A lawyer has not reviewed it yet and it may change.",
     "updated": "Last updated: {date}",
     "footerTerms": "Terms of Service",
+    "footerFeedback": "Send feedback",
     "footerPrivacy": "Privacy Policy",
     "consent": "I agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>.",
     "consentGoogle": "By continuing with Google you agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>.",
