@@ -39,17 +39,20 @@ type Review = {
 
 const TABS = ["listings", "posts", "reviews"] as const;
 type Tab = (typeof TABS)[number];
-const POSTS_SHOWN = 20;
+const POSTS_STEP = 20;
+const POSTS_MAX = 200;
 
 export default async function CompanyProfilePage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; n?: string }>;
 }) {
   const { id } = await params;
-  const { tab: tabParam } = await searchParams;
+  const { tab: tabParam, n: nParam } = await searchParams;
+  // How many posts the Posts tab shows: 20, and 20 more with each "Show more" (up to 200).
+  const postsShown = Math.min(POSTS_MAX, Math.max(POSTS_STEP, Math.ceil((Number.parseInt(nParam ?? "", 10) || POSTS_STEP) / POSTS_STEP) * POSTS_STEP));
   const tab: Tab = TABS.find((x) => x === tabParam) ?? "listings";
   if (!UUID.test(id)) notFound();
   const t = await getTranslations("profile");
@@ -81,11 +84,11 @@ export default async function CompanyProfilePage({
       .limit(200),
     // Only the open tab's posts are needed; one extra row tells whether there are more than we show.
     tab === "posts"
-      ? supabase.from("posts").select(FEED_POST_SELECT).eq("company_id", p.id).order("created_at", { ascending: false }).limit(POSTS_SHOWN + 1)
+      ? supabase.from("posts").select(FEED_POST_SELECT).eq("company_id", p.id).order("created_at", { ascending: false }).limit(postsShown + 1)
       : Promise.resolve({ data: null }),
   ]);
   const allPosts = (postRows ?? []) as unknown as FeedPost[];
-  const posts = allPosts.slice(0, POSTS_SHOWN);
+  const posts = allPosts.slice(0, postsShown);
   const extras = tab === "posts" ? await loadPostExtras(supabase, posts.map((x) => x.id)) : null;
   const { data: blockRow } = mine ? { data: null } : await supabase.from("blocks").select("blocked_company_id").eq("blocked_company_id", p.id).maybeSingle();
   const iBlocked = blockRow !== null;
@@ -230,7 +233,17 @@ export default async function CompanyProfilePage({
               />
             ))
           )}
-          {allPosts.length > POSTS_SHOWN && <p className="text-center text-sm text-muted">{t("postsLimit", { n: POSTS_SHOWN })}</p>}
+          {allPosts.length > postsShown &&
+            (postsShown < POSTS_MAX ? (
+              <Link
+                href={`/company/${p.id}?tab=posts&n=${postsShown + POSTS_STEP}`}
+                className="flex min-h-11 items-center justify-center rounded-lg border border-brand-600 px-4 text-brand-700 hover:bg-brand-50"
+              >
+                {t("postsMore")}
+              </Link>
+            ) : (
+              <p className="text-center text-sm text-muted">{t("postsLimit", { n: POSTS_MAX })}</p>
+            ))}
         </section>
       )}
 

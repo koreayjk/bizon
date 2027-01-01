@@ -1038,5 +1038,20 @@ begin
   select count(*) into n from public.error_logs where message like 'flood %';
   perform t.rows('floods are capped', 'select 1 from public.error_logs where message like ''flood %''', n);
   if n > 200 then raise exception 'flood not capped: %', n; end if;
+  -- admins are alerted to a new kind of error, at most once per 30 minutes; repeats do not alert
+  if (select count(*) from public.notifications where type = 'error_reported' and user_id = A) <> 1 then raise exception 'FAIL admin alert: %', (select count(*) from public.notifications where type = 'error_reported' and user_id = A); end if;
+  if exists (select 1 from public.notifications where type = 'error_reported' and user_id <> A) then raise exception 'FAIL non-admin alerted'; end if;
+  raise notice 'ok   admins get one alert for a burst of new errors (others get none)';
+  delete from public.notifications where type = 'error_reported';
+  delete from public.error_logs where message like 'flood %';
+  perform public.log_error('server', 'Boom', null, '/en/market/:id');
+  if exists (select 1 from public.notifications where type = 'error_reported') then raise exception 'FAIL repeat alerted'; end if;
+  raise notice 'ok   a repeat of a known error does not alert';
+  perform public.log_error('client', 'Another new one', null, null);
+  if (select count(*) from public.notifications where type = 'error_reported') <> 1 then raise exception 'FAIL new after delete'; end if;
+  perform public.log_error('client', 'Yet another new one', null, null);
+  if (select count(*) from public.notifications where type = 'error_reported') <> 1 then raise exception 'FAIL throttle'; end if;
+  raise notice 'ok   a second new error within 30 minutes does not alert again';
+  delete from public.notifications where type = 'error_reported';
   delete from public.error_logs;
 end $$;

@@ -624,7 +624,8 @@
       "deal_cancelled": "A deal was cancelled.",
       "review_received": "You received a review.",
       "verification_submitted": "A new verification application is waiting for review.",
-      "report_submitted": "A new report is waiting for review."
+      "report_submitted": "A new report is waiting for review.",
+      "error_reported": "A new error was reported. Check the error list."
     },
     "emailOpen": "Open in the app",
     "settings": {
@@ -667,6 +668,7 @@
     "tabPosts": "Posts",
     "noPosts": "No posts yet.",
     "postsLimit": "Showing the latest {n} posts.",
+    "postsMore": "Show more posts",
     "noListings": "Nothing listed yet.",
     "reviews": "Reviews",
     "noReviews": "No reviews yet. Reviews appear after completed deals.",
