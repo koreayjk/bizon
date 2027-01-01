@@ -42,3 +42,20 @@ next-env.d.ts
 
 # keep the example env file, ignore real ones
 !.env.example
+
+# Android app build (see docs/android.md): never commit signing keys or build output
+android/*.keystore
+android/*.jks
+android/app/
+android/build/
+android/.gradle/
+android/gradle/
+android/gradlew*
+android/*.apk
+android/*.aab
+android/*.idsig
+android/manifest-checksum.txt
+android/store_icon.png
+android/build.gradle
+android/settings.gradle
+android/gradle.properties
