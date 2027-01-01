@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { InstallHint } from "@/components/install-hint";
 import { PostCard, type FeedComment, type FeedPost } from "@/components/post-card";
 import { buttonClass, Card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
@@ -61,6 +62,8 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           {t("newPost")}
         </Link>
       </div>
+
+      <InstallHint />
 
       <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t("title")}>
         {[null, ...POST_KINDS].map((k) => {

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { brand } from "@config/brand";
 import { ErrorReporter } from "@/components/error-reporter";
+import { InstallCapture } from "@/components/install-hint";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
@@ -21,6 +22,9 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
     title: { default: brand.name, template: `%s · ${brand.name}` },
     description: t("description"),
     applicationName: brand.name,
+    // iPhone "Add to Home Screen": open without the browser bar, with the app name under the icon.
+    appleWebApp: { capable: true, title: brand.name, statusBarStyle: "default" },
+    formatDetection: { telephone: false },
   };
 }
 
@@ -33,6 +37,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           <ErrorReporter />
+          <InstallCapture />
           <SiteHeader />
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
           <SiteFooter />

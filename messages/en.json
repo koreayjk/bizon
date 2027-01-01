@@ -250,6 +250,14 @@
     "deals": "Deals",
     "company": "My company"
   },
+  "install": {
+    "title": "Add {brand} to your home screen",
+    "promptBody": "Open it like an app with one tap, full screen and without the browser bar.",
+    "iosBody": "Tap the Share button in Safari, then choose “Add to Home Screen”.",
+    "inappBody": "This in-app browser cannot install apps. Open this page in Safari or Chrome first.",
+    "install": "Install",
+    "dismiss": "Not now"
+  },
   "feed": {
     "title": "Feed",
     "filterAll": "All",
