@@ -242,6 +242,26 @@
     "reason_required": "신고 사유를 선택해 주세요.",
     "terms_required": "계정을 만들려면 이용약관과 개인정보처리방침에 동의해 주세요."
   },
+  "directory": {
+    "title": "명부",
+    "link": "명부",
+    "searchPlaceholder": "업체 이름으로 검색",
+    "search": "검색",
+    "country": "국가",
+    "allCountries": "모든 국가",
+    "industry": "업종",
+    "allIndustries": "모든 업종",
+    "role": "업체 유형",
+    "allRoles": "모든 유형",
+    "verifiedOnly": "인증 업체만",
+    "empty": "아직 등록된 업체가 없습니다.",
+    "emptyFiltered": "조건에 맞는 업체가 없습니다. 조건을 줄여 보세요.",
+    "clear": "조건 지우기",
+    "pages": "쪽 이동",
+    "prev": "이전",
+    "next": "다음",
+    "page": "{n}쪽"
+  },
   "nav": {
     "label": "주요 메뉴",
     "home": "홈",

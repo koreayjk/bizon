@@ -13,6 +13,7 @@ type Params = { q?: string; kind?: string; category?: string };
 
 export default async function MarketPage({ searchParams }: { searchParams: Promise<Params> }) {
   const t = await getTranslations("market");
+  const td = await getTranslations("directory");
   const params = await searchParams;
   const { supabase, locale } = await getAppContext();
 
@@ -45,6 +46,9 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-brand-900">{t("title")}</h1>
         <div className="flex shrink-0 gap-2 whitespace-nowrap">
+          <Link href="/directory" className={buttonClass("secondary")}>
+            {td("link")}
+          </Link>
           <Link href="/market/mine" className={buttonClass("secondary")}>
             {t("mine")}
           </Link>
