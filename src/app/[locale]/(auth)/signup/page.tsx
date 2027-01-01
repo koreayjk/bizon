@@ -1,6 +1,7 @@
 import { brand } from "@config/brand";
 import { AuthForm } from "@/components/auth-form";
 import { getSupabaseEnv } from "@/lib/env";
+import { isIosApp } from "@/lib/native-app";
 import { safeNext } from "@/lib/urls";
 
 export default async function Page({
@@ -9,6 +10,7 @@ export default async function Page({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const { next, error } = await searchParams;
+  const showGoogle = !(await isIosApp());
   return (
     <div className="mx-auto max-w-md">
       <AuthForm
@@ -17,6 +19,7 @@ export default async function Page({
         next={next ? safeNext(next, "") || undefined : undefined}
         initialError={error}
         configured={Boolean(getSupabaseEnv())}
+        showGoogle={showGoogle}
       />
     </div>
   );

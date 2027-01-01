@@ -49,4 +49,15 @@ try {
   console.warn("ImageMagick `convert` not found: favicon.ico not updated");
 }
 writeFileSync("public/icons/icon.svg", svg({ rounded: true, scale: 1 }));
+
+// iOS wrapper (ios-app/): App Store icon 1024x1024 without transparency, and a plain launch image.
+const IOS = "ios-app/ios/App/App/Assets.xcassets";
+const opaque = (svgText, size, file) =>
+  sharp(Buffer.from(svgText), { density: 384 }).resize(size, size).flatten({ background: BG }).removeAlpha().png({ compressionLevel: 9 }).toFile(file);
+await opaque(svg({ rounded: false, scale: 0.86 }), 1024, `${IOS}/AppIcon.appiconset/AppIcon-512@2x.png`);
+// Launch image: the mark, small, centred on the brand colour (shown for a moment while the site loads).
+const splash = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="${BG}"/>${mark(0.32)}</svg>`;
+for (const f of ["splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"]) {
+  await opaque(splash, 2732, `${IOS}/Splash.imageset/${f}`);
+}
 console.log("icons written");

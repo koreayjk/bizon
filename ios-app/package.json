@@ -1,0 +1,17 @@
+{
+  "name": "bizon-ios",
+  "private": true,
+  "version": "1.0.0",
+  "description": "iOS wrapper (Capacitor) for the Bizon web app. See ../docs/ios.md",
+  "scripts": {
+    "sync": "cap sync ios",
+    "open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

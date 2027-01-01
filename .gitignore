@@ -59,3 +59,6 @@ android/store_icon.png
 android/build.gradle
 android/settings.gradle
 android/gradle.properties
+
+# iOS wrapper (ios-app/): dependencies are installed with npm install
+ios-app/node_modules/

@@ -12,12 +12,15 @@ export function AuthForm({
   next,
   initialError,
   configured,
+  showGoogle = true,
 }: {
   mode: "login" | "signup";
   brand: string;
   next?: string;
   initialError?: string;
   configured: boolean;
+  /** False inside the iOS app: Google refuses sign-in in embedded web views. */
+  showGoogle?: boolean;
 }) {
   const t = useTranslations("auth");
   const tErr = useTranslations("errors");
@@ -61,20 +64,24 @@ export function AuthForm({
       {!configured && <Alert tone="info">{t("notConfigured")}</Alert>}
       {errorKey && <Alert>{tErr(errorKey as Parameters<typeof tErr>[0])}</Alert>}
 
-      <form action={signInWithGoogleAction} className="space-y-2">
-        {next && <input type="hidden" name="next" value={next} />}
-        <Button type="submit" variant="secondary" className="w-full" disabled={!configured}>
-          <GoogleIcon />
-          {t("google")}
-        </Button>
-        {!isLogin && <p className="text-center text-xs text-muted">{tl.rich("consentGoogle", legalLinks)}</p>}
-      </form>
+      {showGoogle && (
+        <>
+        <form action={signInWithGoogleAction} className="space-y-2">
+          {next && <input type="hidden" name="next" value={next} />}
+          <Button type="submit" variant="secondary" className="w-full" disabled={!configured}>
+            <GoogleIcon />
+            {t("google")}
+          </Button>
+          {!isLogin && <p className="text-center text-xs text-muted">{tl.rich("consentGoogle", legalLinks)}</p>}
+        </form>
 
-      <div className="flex items-center gap-3 text-sm text-muted">
-        <span className="h-px flex-1 bg-line" />
-        {t("or")}
-        <span className="h-px flex-1 bg-line" />
-      </div>
+        <div className="flex items-center gap-3 text-sm text-muted">
+          <span className="h-px flex-1 bg-line" />
+          {t("or")}
+          <span className="h-px flex-1 bg-line" />
+        </div>
+        </>
+      )}
 
       <form action={action} className="space-y-4">
         {next && <input type="hidden" name="next" value={next} />}
