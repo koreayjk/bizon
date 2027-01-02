@@ -293,6 +293,7 @@
       "done": "Deal done"
     },
     "empty": "No posts yet. Be the first to post.",
+    "loadFailed": "Could not load the feed. Please try again; if it keeps happening, send us the line below.",
     "emptyFiltered": "No posts of this type yet.",
     "newPost": "Write a post",
     "yourPost": "Your post",

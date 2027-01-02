@@ -20,7 +20,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   let query = supabase.from("posts").select(FEED_POST_SELECT).order("created_at", { ascending: false }).limit(FEED_SIZE);
   if (kind) query = query.eq("kind", kind);
 
-  const [{ data: postRows }, { data: myCategories }] = await Promise.all([
+  const [{ data: postRows, error: postsError }, { data: myCategories }] = await Promise.all([
     query,
     supabase.from("company_categories").select("category_id").eq("company_id", company.id),
   ]);
@@ -61,7 +61,12 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         })}
       </nav>
 
-      {posts.length === 0 ? (
+      {postsError ? (
+        <Card role="alert" className="space-y-1 text-center">
+          <p className="font-medium text-brand-900">{t("loadFailed")}</p>
+          <p className="text-xs text-muted">{[postsError.code, postsError.message].filter(Boolean).join(": ").slice(0, 200)}</p>
+        </Card>
+      ) : posts.length === 0 ? (
         <Card className="text-center text-muted">{kind ? t("emptyFiltered") : t("empty")}</Card>
       ) : (
         <div className="space-y-4">
