@@ -24,23 +24,23 @@ export function TabBar() {
 
   return (
     <nav aria-label={t("label")} className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
-      <ul className="mx-auto flex max-w-5xl items-stretch justify-around px-2">
+      <ul className="mx-auto flex max-w-5xl items-stretch justify-around px-1">
         {TABS.map((tab) => {
           const active = pathname === tab.href || pathname.startsWith(tab.href.replace(/\/new$/, "") + "/");
           const primary = "primary" in tab && tab.primary;
           return (
-            <li key={tab.key} className="flex-1">
+            <li key={tab.key} className="min-w-0 flex-1">
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-center text-xs font-medium transition-colors ${
                   active ? "text-brand-900" : "text-muted hover:text-brand-700"
                 }`}
               >
                 <span className={primary ? "flex h-9 w-12 items-center justify-center rounded-full bg-brand-600 text-white" : undefined}>
                   {tab.icon}
                 </span>
-                <span>{t(tab.key)}</span>
+                <span className="max-w-full break-words leading-tight">{t(tab.key)}</span>
               </Link>
             </li>
           );

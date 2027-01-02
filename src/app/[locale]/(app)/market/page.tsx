@@ -45,7 +45,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-brand-900">{t("title")}</h1>
-        <div className="flex shrink-0 gap-2 whitespace-nowrap">
+        <div className="flex flex-wrap gap-2">
           <Link href="/directory" className={buttonClass("secondary")}>
             {td("link")}
           </Link>

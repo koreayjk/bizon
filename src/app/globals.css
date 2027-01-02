@@ -17,7 +17,7 @@
   --color-surface: #ffffff;
   --color-canvas: #f8fafc;
   --color-ink: #0f172a;
-  --color-muted: #64748b;
+  --color-muted: #556377; /* 4.5:1 or more on white, canvas and brand-50 */
   --color-line: #e2e8f0;
 
   --color-success: #15803d;
@@ -36,6 +36,23 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* People who asked their device for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The page body gets focus from the skip link; no ring needed on it. */
+main:focus {
+  outline: none;
 }
 
 /* Keep Korean words intact when lines wrap. */

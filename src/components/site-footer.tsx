@@ -9,7 +9,7 @@ export async function SiteFooter() {
     <footer className="border-t border-line bg-surface">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 px-4 py-2 text-sm text-muted">
         <span>{brand.name}</span>
-        <nav className="flex flex-wrap">
+        <nav aria-label={t("footerNav")} className="flex flex-wrap">
           <Link href="/terms" className="inline-flex min-h-11 items-center px-2 underline">
             {t("footerTerms")}
           </Link>

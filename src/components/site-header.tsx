@@ -21,11 +21,11 @@ export async function SiteHeader() {
 
   return (
     <header className="border-b border-line bg-surface">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
         <Link href={signedIn ? "/home" : "/"} className="text-lg font-semibold tracking-tight text-brand-900">
           {brand.name}
         </Link>
-        <nav className="flex items-center gap-2">
+        <nav aria-label={t("mainNav")} className="flex flex-wrap items-center gap-2">
           <LanguageSwitcher />
           {signedIn ? (
             <>
@@ -41,7 +41,7 @@ export async function SiteHeader() {
               <Link href="/login" className={buttonClass("ghost")}>
                 {t("signIn")}
               </Link>
-              <Link href="/signup" className={`${buttonClass("primary")} hidden sm:inline-flex`}>
+              <Link href="/signup" className={`${buttonClass("primary")} max-sm:hidden`}>
                 {t("signUp")}
               </Link>
             </>

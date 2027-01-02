@@ -3,6 +3,10 @@
     "description": "A business network and marketplace. Share what you sell and what you need, get quotes, and trade with verified companies."
   },
   "common": {
+    "skipToContent": "Skip to main content",
+    "mainNav": "Main menu",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "The page you are looking for does not exist or has moved.",
     "signIn": "Log in",
     "signUp": "Sign up",
     "signOut": "Log out",
@@ -871,6 +875,7 @@
     "back": "Back",
     "draftBanner": "This is a draft written to launch the service. A lawyer has not reviewed it yet and it may change.",
     "updated": "Last updated: {date}",
+    "footerNav": "Terms and policies",
     "footerTerms": "Terms of Service",
     "footerFeedback": "Send feedback",
     "footerPrivacy": "Privacy Policy",

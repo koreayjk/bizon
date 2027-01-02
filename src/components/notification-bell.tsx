@@ -20,7 +20,7 @@ export async function NotificationBell() {
         <path d="M6 9a6 6 0 1 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9M10 20a2 2 0 0 0 4 0" />
       </svg>
       {count > 0 && (
-        <span className="absolute right-0.5 top-0.5 flex min-w-5 items-center justify-center rounded-full bg-danger px-1 text-xs font-semibold leading-5 text-white">
+        <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex min-w-5 items-center justify-center rounded-full bg-danger px-1 text-xs font-semibold leading-5 text-white">
           {count > MAX_BADGE ? `${MAX_BADGE}+` : count}
         </span>
       )}
