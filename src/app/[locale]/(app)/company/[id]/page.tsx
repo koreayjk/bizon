@@ -66,7 +66,7 @@ export default async function CompanyProfilePage({
     .from("companies")
     .select(
       "id, name, country_code, description, website, logo_path, size_tier, verification_level, join_cohort, created_at, " +
-        "categories:company_categories(category:categories(id, name_en, name_ko)), tags:company_tags(tag)",
+        "categories:company_categories(category:categories!category_id(id, name_en, name_ko)), tags:company_tags(tag)",
     )
     .eq("id", id)
     .maybeSingle();

@@ -57,7 +57,7 @@ export type FeedRfq = {
 };
 
 export const FEED_RFQ_SELECT =
-  "rfq:rfqs(id, title, kind, quantity, unit, target_unit_price_minor, currency, needed_by, ship_to_country, status, expires_at)";
+  "rfq:rfqs!rfq_id(id, title, kind, quantity, unit, target_unit_price_minor, currency, needed_by, ship_to_country, status, expires_at)";
 
 /** The product or service behind a "sell" post, as shown in the feed. `null` once it is no longer public. */
 export type FeedProduct = {
@@ -73,4 +73,4 @@ export type FeedProduct = {
 };
 
 export const FEED_PRODUCT_SELECT =
-  "product:products(id, kind, title, image_paths, currency, price_tiers, min_order_qty, price_note, status)";
+  "product:products!product_id(id, kind, title, image_paths, currency, price_tiers, min_order_qty, price_note, status)";

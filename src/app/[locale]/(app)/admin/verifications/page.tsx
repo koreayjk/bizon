@@ -11,7 +11,7 @@ type Row = Application & {
   company: { id: string; name: string; country_code: string; verification_level: VerificationLevel } | null;
 };
 
-const SELECT = `${APPLICATION_SELECT}, company:companies(id, name, country_code, verification_level)`;
+const SELECT = `${APPLICATION_SELECT}, company:companies!company_id(id, name, country_code, verification_level)`;
 const SIGNED_SECONDS = 600;
 
 export default async function AdminVerificationsPage({ searchParams }: { searchParams: Promise<{ tab?: string; done?: string }> }) {

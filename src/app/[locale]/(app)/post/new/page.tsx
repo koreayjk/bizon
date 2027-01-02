@@ -36,7 +36,7 @@ export default async function NewPostPage({ searchParams }: { searchParams: Prom
     const { supabase } = await getAppContext();
     const { data } = await supabase
       .from("deals")
-      .select("id, accepted_at, rfq:rfqs(title)")
+      .select("id, accepted_at, rfq:rfqs!rfq_id(title)")
       .order("accepted_at", { ascending: false })
       .limit(50);
     const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });

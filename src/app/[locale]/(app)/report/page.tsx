@@ -22,7 +22,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
   if (type === "post" || type === "comment" || type === "listing") {
     const table = type === "post" ? "posts" : type === "comment" ? "post_comments" : "products";
     const column = type === "post" ? "body" : type === "comment" ? "body" : "title";
-    const { data } = await supabase.from(table).select(`${column}, company_id, company:companies(id, name)`).eq("id", id).maybeSingle();
+    const { data } = await supabase.from(table).select(`${column}, company_id, company:companies!company_id(id, name)`).eq("id", id).maybeSingle();
     const row = data as unknown as Record<string, unknown> | null;
     if (!row) notFound();
     preview = clip(String(row[column] ?? ""));

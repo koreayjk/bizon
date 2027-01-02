@@ -9,9 +9,9 @@ export type RfqStatus = "open" | "closed" | "awarded" | "cancelled" | "expired";
 export const RFQ_SELECT =
   "id, kind, title, description, quantity, unit, target_unit_price_minor, currency, needed_by, ship_to_country, ship_to_city, " +
   "status, expires_at, created_at, buyer_company_id, product_id, " +
-  "category:categories(id, name_en, name_ko), " +
-  "buyer:companies(id, name, country_code, size_tier, verification_level), " +
-  "product:products(id, title)";
+  "category:categories!category_id(id, name_en, name_ko), " +
+  "buyer:companies!buyer_company_id(id, name, country_code, size_tier, verification_level), " +
+  "product:products!product_id(id, title)";
 
 export type Rfq = {
   id: string;

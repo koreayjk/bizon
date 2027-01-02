@@ -16,8 +16,8 @@ export type PriceTier = { min_qty: number; unit_price_minor: number };
 /** Select list shared by the market pages. */
 export const LISTING_SELECT =
   "id, kind, title, description, image_paths, currency, price_tiers, min_order_qty, price_note, status, created_at, company_id, " +
-  "category:categories(id, name_en, name_ko), " +
-  "company:companies(id, name, country_code, size_tier, verification_level)";
+  "category:categories!category_id(id, name_en, name_ko), " +
+  "company:companies!company_id(id, name, country_code, size_tier, verification_level)";
 
 const optionalText = (max: number) =>
   z

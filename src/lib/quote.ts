@@ -5,8 +5,8 @@ export type QuoteStatus = "submitted" | "accepted" | "rejected" | "withdrawn";
 
 export const QUOTE_SELECT =
   "id, rfq_id, seller_company_id, unit_price_minor, currency, min_qty, lead_time_days, terms, status, created_at, " +
-  "seller:companies(id, name, country_code, size_tier, verification_level), " +
-  "rfq:rfqs(id, title, kind, status, currency, quantity, unit)";
+  "seller:companies!seller_company_id(id, name, country_code, size_tier, verification_level), " +
+  "rfq:rfqs!rfq_id(id, title, kind, status, currency, quantity, unit)";
 
 export type Quote = {
   id: string;
@@ -64,7 +64,7 @@ export type Deal = {
 
 export const DEAL_SELECT =
   "id, status, accepted_at, rfq_id, buyer_company_id, seller_company_id, " +
-  "rfq:rfqs(id, title, kind, quantity, unit, currency), " +
-  "quote:quotes(unit_price_minor, currency, min_qty, lead_time_days, terms), " +
+  "rfq:rfqs!rfq_id(id, title, kind, quantity, unit, currency), " +
+  "quote:quotes!quote_id(unit_price_minor, currency, min_qty, lead_time_days, terms), " +
   "buyer:companies!deals_buyer_company_id_fkey(id, name, country_code, size_tier, verification_level), " +
   "seller:companies!deals_seller_company_id_fkey(id, name, country_code, size_tier, verification_level)";

@@ -150,7 +150,7 @@ async function shareCompletedDeal(dealId: string) {
   const { supabase, company, locale } = await getAppContext();
   const { data } = await supabase
     .from("deals")
-    .select("rfq:rfqs(title), seller:companies!deals_seller_company_id_fkey(name)")
+    .select("rfq:rfqs!rfq_id(title), seller:companies!deals_seller_company_id_fkey(name)")
     .eq("id", dealId)
     .maybeSingle();
   const row = data as unknown as { rfq: { title: string } | null; seller: { name: string } | null } | null;

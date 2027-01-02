@@ -24,7 +24,7 @@ export const getAppContext = cache(async () => {
 
   const { data: membership } = await supabase
     .from("company_members")
-    .select("company:companies(id, name, country_code, size_tier, verification_level, join_cohort)")
+    .select("company:companies!company_id(id, name, country_code, size_tier, verification_level, join_cohort)")
     .maybeSingle();
   const company = membership?.company as MyCompany | undefined;
   if (!company) redirect(`/${locale}/onboarding`);
